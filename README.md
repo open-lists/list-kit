@@ -47,12 +47,13 @@ node list-kit/bin/new-list.mjs awesome-sample \
 one section, `general`. Edit the sections, add entries and push the directory as
 `open-lists/awesome-sample`.
 
-Three settings outside the repository are needed before the first publish:
+Three things outside the repository decide whether the first publish works:
 
 - the catalog must know the numeric id of the organization that owns the list,
-- `github-actions[bot]` must be allowed to push to `main`, for example through a bypass in the
-  branch ruleset,
-- the organization must allow workflows from `open-lists/list-kit` to be called.
+- the repository name must start with `awesome-`; the catalog refuses any other repository,
+- `github-actions[bot]` must be able to push to `main`. GitHub does not let the Actions app
+  bypass a ruleset, so a ruleset on `main` can block deletion and force pushes but must not
+  require pull requests or status checks.
 
 ## Run the tools locally
 
@@ -128,7 +129,10 @@ Tags come from [`data/tags.json`](data/tags.json). To add one, open a pull reque
   GitHub for an OIDC token whose audience is the catalog address. The catalog accepts the token
   only when the `repository_owner_id` claim is the organization and `job_workflow_ref` starts with
   `open-lists/list-kit/.github/workflows/publish.yml@refs/heads/main`, so a fork or a workflow
-  written elsewhere cannot write to the catalog. No secret is stored anywhere.
+  written elsewhere cannot write to the catalog. It also accepts only the `push` and
+  `workflow_dispatch` events of an `awesome-*` repository. No secret is stored anywhere.
+- The catalog remembers the highest run id it accepted for each repository and answers 409 to an
+  older run. Start the Publish workflow again instead of re-running an old run.
 - The bot's commit touches `catalog.lock.json`, `README.md` and `stats.json` only. A push made with
   `GITHUB_TOKEN` does not start another run, and the calling workflow also filters on
   `entries/**` and `list.json`.
