@@ -32,7 +32,7 @@ function stubFetch(routes) {
 async function probe(route) {
   const { fetch, calls } = stubFetch({ [URL_OK]: route });
   const result = await probeUrl(URL_OK, { fetch, retryDelayMs: 0 });
-  return { ...result, methods: calls.map((call) => call.method), headers: calls[0].headers };
+  return { ...result, methods: calls.map((call) => call.method), agents: calls.map((call) => call.headers['User-Agent']) };
 }
 
 function entry(changes = {}) {
@@ -52,7 +52,7 @@ test('probeUrl: a HEAD request with browser headers settles an address that answ
   const result = await probe(200);
   assert.equal(result.state, 'ok');
   assert.deepEqual(result.methods, ['HEAD']);
-  assert.match(result.headers['User-Agent'], /^Mozilla\/5\.0 .*Chrome\//);
+  assert.match(result.agents[0], /^Mozilla\/5\.0 .*Chrome\//);
 });
 
 test('probeUrl: GET decides when HEAD is refused', async () => {
@@ -75,15 +75,22 @@ test('probeUrl: 401, 403 and 429 are unverified, because bot protection answers 
     const result = await probe(status);
     assert.equal(result.state, 'unverified', String(status));
     assert.equal(result.detail, `HTTP ${status}, the site refuses automated requests`);
-    assert.deepEqual(result.methods, ['HEAD', 'GET']);
+    assert.deepEqual(result.methods, ['HEAD', 'GET', 'GET']);
   }
+});
+
+test('probeUrl: a site that blocks a browser User-Agent from Node is asked again as list-kit', async () => {
+  const result = await probe([403, 403, 200]);
+  assert.equal(result.state, 'ok');
+  assert.match(result.agents[1], /^Mozilla/);
+  assert.match(result.agents[2], /^open-lists-list-kit /);
 });
 
 test('probeUrl: a Cloudflare challenge is unverified whatever its status', async () => {
   const challenge = () => new Response(null, { status: 503, headers: { 'cf-mitigated': 'challenge' } });
   const result = await probe(challenge);
   assert.equal(result.state, 'unverified');
-  assert.deepEqual(result.methods, ['HEAD', 'GET']);
+  assert.deepEqual(result.methods, ['HEAD', 'GET', 'GET']);
 });
 
 test('probeUrl: a 5xx is dead only when it repeats after one retry', async () => {
