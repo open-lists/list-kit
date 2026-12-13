@@ -61,17 +61,20 @@ test('a dead address, a missing, an archived and a moved repository are reported
   assert.equal('missing' in stats, false);
 });
 
-test('an address is reported only when the second attempt fails too', async () => {
-  const flaky = await survey([entry('alpha')], { 'https://alpha.example.org/': [503, 200], [api('alpha')]: [healthy('alpha', 1)] });
+test('an address that answers 5xx is reported only when the retry fails too', async () => {
+  const flaky = await survey([entry('alpha')], { 'https://alpha.example.org/': [503, 503, 200], [api('alpha')]: [healthy('alpha', 1)] });
   assert.deepEqual(flaky.findings, []);
   const down = await survey([entry('alpha')], { 'https://alpha.example.org/': [503], [api('alpha')]: [healthy('alpha', 1)] });
-  assert.deepEqual(down.findings.map((finding) => [finding.kind, finding.detail]), [['unreachable-address', 'HTTP 503']]);
+  assert.deepEqual(down.findings.map((finding) => [finding.kind, finding.detail]), [['dead-address', 'HTTP 503 on two attempts']]);
 });
 
-test('a site that blocks automated requests is not reported', async () => {
+test('a site that blocks automated requests is noted but is not a finding', async () => {
   for (const status of [401, 403, 429]) {
-    const { findings } = await survey([entry('alpha')], { 'https://alpha.example.org/': [status], [api('alpha')]: [healthy('alpha', 1)] });
+    const { findings, unverified } = await survey([entry('alpha')], { 'https://alpha.example.org/': [status], [api('alpha')]: [healthy('alpha', 1)] });
     assert.deepEqual(findings, [], String(status));
+    assert.deepEqual(unverified, [{
+      file: 'entries/alpha.json', target: 'https://alpha.example.org/', detail: `HTTP ${status}, the site refuses automated requests`,
+    }]);
   }
 });
 

@@ -22,7 +22,7 @@
     },
     "requiresOpenSource": {
       "type": "boolean",
-      "description": "When true, every entry needs a public repository and an open-source licence."
+      "description": "When true, every entry needs a public repository and a licence other than \"proprietary\"."
     },
     "catalogCategory": {
       "type": "string",

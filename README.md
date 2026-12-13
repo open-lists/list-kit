@@ -42,8 +42,8 @@ node list-kit/bin/new-list.mjs awesome-sample \
 ```
 
 `--category` is the default category code in the catalog. `--open-source` sets
-`requiresOpenSource`, which makes a public repository and an open-source licence mandatory for
-every entry. The script copies `templates/` into the new directory and writes `list.json` with
+`requiresOpenSource`: every entry then needs a public repository and a licence other than
+`proprietary`. The script copies `templates/` into the new directory and writes `list.json` with
 one section, `general`. Edit the sections, add entries and push the directory as
 `open-lists/awesome-sample`.
 
@@ -67,7 +67,9 @@ node bin/maintain.mjs ../awesome-sample --report findings.md
 ```
 
 `validate.mjs` exits with 0 when it finds no errors, 1 when it finds some and 2 when it could not
-run. With `--changed <file>` it checks only the listed paths, and `--outside-contributor` adds the
+run. With `--network`, an address counts as dead on 404, 410, a DNS or TLS failure, or a 5xx or
+timeout that repeats after one retry. A 401, 403 or 429 and a licence that GitHub does not
+recognise are warnings for the maintainer and do not fail the check. With `--changed <file>` it checks only the listed paths, and `--outside-contributor` adds the
 limits for pull requests from outside the organization: at most 3 entries, and no file other than
 `entries/*.json`. Inside GitHub Actions the problems are printed as `::error` annotations and
 appended to the run summary.

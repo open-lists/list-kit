@@ -247,16 +247,22 @@ test('description problems point at the line of the field', () => {
   assert.equal(problem.line, 5);
 });
 
-test('open-source: a list that requires it needs a repository and an open licence', () => {
+test('open-source: a list that requires it needs a repository and a licence other than proprietary', () => {
   const strict = { requiresOpenSource: true };
   assert.deepEqual(entryRules({}, strict), []);
-  assert.deepEqual(entryRules({ license: 'GPL-3.0-or-later' }, strict), []);
+  // Licences are not compared with the OSI list; only "proprietary" is refused.
+  for (const id of ['GPL-3.0-or-later', 'BUSL-1.1', 'LicenseRef-Custom']) {
+    assert.deepEqual(entryRules({ license: id }, strict), [], id);
+  }
   const { repository, license, ...closed } = ENTRY;
   assert.deepEqual(rulesOf(makeList({ alpha: closed }, strict)), ['open-source']);
+  assert.deepEqual(entryRules({ license: 'proprietary' }, strict), ['open-source']);
+  assert.deepEqual(entryRules({ license: 'Proprietary' }, strict), ['open-source']);
+});
+
+test('open-source: a list without the rule accepts no repository and a proprietary one', () => {
+  const { repository, license, ...closed } = ENTRY;
   assert.deepEqual(rulesOf(makeList({ alpha: closed })), []);
-  for (const id of ['proprietary', 'BUSL-1.1', 'SSPL-1.0', 'Elastic-2.0', 'CC-BY-NC-4.0']) {
-    assert.deepEqual(entryRules({ license: id }, strict), ['open-source'], id);
-  }
   assert.deepEqual(entryRules({ license: 'proprietary' }), []);
 });
 

@@ -46,7 +46,7 @@ One project is one JSON file in `entries/`. A pull request changes those files a
 | `kind` | yes | `software`, `website`, `service` or `mcp_server`. |
 | `section` | yes | An `id` from `sections` in `list.json`. |
 | `tags` | yes | 1 to 6 codes from [`data/tags.json`](https://github.com/open-lists/list-kit/blob/main/data/tags.json) in list-kit. |
-| `license` | with `repository` | SPDX identifier from the repository, such as `MIT` or `Apache-2.0`, or `proprietary`. |
+| `license` | with `repository` | SPDX identifier from the repository, such as `MIT` or `Apache-2.0`. `proprietary` is accepted only when `requiresOpenSource` is `false`. |
 | `platforms` | no | Any of `web`, `windows`, `macos`, `linux`, `android`, `ios`, `cli`, `self-hosted`. |
 | `mcpEndpoint` | no | `https://` address of a hosted MCP server. Only with `"kind": "mcp_server"`. |
 
@@ -81,9 +81,13 @@ files and in the run summary, each with the fix. It checks that:
 - no other entry has the same `url` or `repository` (a trailing slash and letter case of the host
   do not make an address different),
 - the description follows the rules above,
-- `repository` is present and the licence is open source when the list requires it,
+- when the list has `requiresOpenSource`, `repository` is present and `license` is not
+  `proprietary`,
 - `url` answers, the GitHub repository exists, is not archived, has not moved, and its licence
   matches `license`.
+
+A site that refuses automated requests (401, 403, 429) and a licence that GitHub does not
+recognise produce a warning, not a failure. A maintainer checks those by hand.
 
 ## What a pull request must not change
 

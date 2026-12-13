@@ -14,7 +14,7 @@ const { values, positionals } = parseArgs({
   options: { report: { type: 'string' } },
 });
 const dir = positionals[0] ?? '.';
-const { stats, findings } = await surveyList(loadValidList(dir), {
+const { stats, findings, unverified } = await surveyList(loadValidList(dir), {
   previousStats: readStats(dir),
   token: process.env.GITHUB_TOKEN,
 });
@@ -24,3 +24,6 @@ const report = formatFindings(findings);
 if (values.report) writeFileSync(values.report, report);
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `findings=${findings.length}\n`);
 console.log(findings.length > 0 ? report : 'No dead addresses or archived repositories.');
+for (const { file, target, detail } of unverified) {
+  console.log(`Cannot be checked automatically: ${file} ${target} (${detail})`);
+}

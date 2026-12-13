@@ -10,18 +10,29 @@ const HEALTHY = { full_name: 'example-org/alpha-tool', archived: false, license:
 const networkError = (code) => Object.assign(new TypeError('fetch failed'), { cause: { code } });
 const timeout = () => Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
 
-/** Routes map an address to a status, a JSON body, a Response factory or an Error to throw. */
+/**
+ * A route is one answer, or a list of answers used in order with the last one repeating.
+ * An answer is a status, a JSON body, a Response factory or an Error to throw.
+ */
 function stubFetch(routes) {
   const calls = [];
+  const queues = new Map(Object.entries(routes).map(([url, route]) => [url, Array.isArray(route) ? [...route] : [route]]));
   const fetch = async (url, init) => {
-    calls.push({ url, headers: init.headers });
-    const route = routes[url];
-    if (route === undefined) throw new Error(`unexpected request to ${url}`);
-    if (route instanceof Error) throw route;
-    if (typeof route === 'number') return new Response(null, { status: route });
-    return typeof route === 'function' ? route() : Response.json(route);
+    calls.push({ url, method: init.method ?? 'GET', headers: init.headers });
+    const queue = queues.get(url);
+    if (!queue) throw new Error(`unexpected request to ${url}`);
+    const answer = queue.length > 1 ? queue.shift() : queue[0];
+    if (answer instanceof Error) throw answer;
+    if (typeof answer === 'number') return new Response(null, { status: answer });
+    return typeof answer === 'function' ? answer() : Response.json(answer);
   };
   return { fetch, calls };
+}
+
+async function probe(route) {
+  const { fetch, calls } = stubFetch({ [URL_OK]: route });
+  const result = await probeUrl(URL_OK, { fetch, retryDelayMs: 0 });
+  return { ...result, methods: calls.map((call) => call.method), headers: calls[0].headers };
 }
 
 function entry(changes = {}) {
@@ -33,29 +44,73 @@ function entry(changes = {}) {
 }
 
 async function found(changes, routes) {
-  const problems = await checkNetwork([entry(changes)], { fetch: stubFetch(routes).fetch });
+  const problems = await checkNetwork([entry(changes)], { fetch: stubFetch(routes).fetch, retryDelayMs: 0 });
   return problems.map((problem) => `${problem.level}:${problem.rule}`);
 }
 
-test('probeUrl: 2xx is ok, 404 and 410 are dead, other statuses are unverified', async () => {
-  const states = {};
-  for (const status of [200, 204, 404, 410, 401, 403, 429, 500, 503]) {
-    const { fetch } = stubFetch({ [URL_OK]: status });
-    states[status] = (await probeUrl(URL_OK, { fetch })).state;
-  }
-  assert.deepEqual(states, {
-    200: 'ok', 204: 'ok', 404: 'dead', 410: 'dead',
-    401: 'unverified', 403: 'unverified', 429: 'unverified', 500: 'unverified', 503: 'unverified',
-  });
+test('probeUrl: a HEAD request with browser headers settles an address that answers 2xx', async () => {
+  const result = await probe(200);
+  assert.equal(result.state, 'ok');
+  assert.deepEqual(result.methods, ['HEAD']);
+  assert.match(result.headers['User-Agent'], /^Mozilla\/5\.0 .*Chrome\//);
 });
 
-test('probeUrl: unknown host and broken certificate are dead, timeout and reset are unverified', async () => {
-  const state = async (error) => (await probeUrl(URL_OK, { fetch: stubFetch({ [URL_OK]: error }).fetch })).state;
-  assert.equal(await state(networkError('ENOTFOUND')), 'dead');
-  assert.equal(await state(networkError('CERT_HAS_EXPIRED')), 'dead');
-  assert.equal(await state(networkError('ERR_TLS_CERT_ALTNAME_INVALID')), 'dead');
-  assert.equal(await state(timeout()), 'unverified');
-  assert.equal(await state(networkError('ECONNRESET')), 'unverified');
+test('probeUrl: GET decides when HEAD is refused', async () => {
+  for (const refusal of [403, 405, 501]) {
+    const result = await probe([refusal, 200]);
+    assert.equal(result.state, 'ok', String(refusal));
+    assert.deepEqual(result.methods, ['HEAD', 'GET']);
+  }
+});
+
+test('probeUrl: 404 and 410 are dead without a retry', async () => {
+  for (const status of [404, 410]) {
+    const result = await probe(status);
+    assert.deepEqual([result.state, result.detail, result.methods], ['dead', `HTTP ${status}`, ['HEAD', 'GET']]);
+  }
+});
+
+test('probeUrl: 401, 403 and 429 are unverified, because bot protection answers like that', async () => {
+  for (const status of [401, 403, 429]) {
+    const result = await probe(status);
+    assert.equal(result.state, 'unverified', String(status));
+    assert.equal(result.detail, `HTTP ${status}, the site refuses automated requests`);
+    assert.deepEqual(result.methods, ['HEAD', 'GET']);
+  }
+});
+
+test('probeUrl: a Cloudflare challenge is unverified whatever its status', async () => {
+  const challenge = () => new Response(null, { status: 503, headers: { 'cf-mitigated': 'challenge' } });
+  const result = await probe(challenge);
+  assert.equal(result.state, 'unverified');
+  assert.deepEqual(result.methods, ['HEAD', 'GET']);
+});
+
+test('probeUrl: a 5xx is dead only when it repeats after one retry', async () => {
+  const recovered = await probe([503, 503, 200]);
+  assert.deepEqual([recovered.state, recovered.methods], ['ok', ['HEAD', 'GET', 'GET']]);
+  const down = await probe(503);
+  assert.deepEqual([down.state, down.detail, down.methods], ['dead', 'HTTP 503 on two attempts', ['HEAD', 'GET', 'GET']]);
+});
+
+test('probeUrl: a timeout or a dropped connection is dead only when it repeats after one retry', async () => {
+  assert.equal((await probe([timeout(), timeout(), 200])).state, 'ok');
+  const silent = await probe(timeout());
+  assert.deepEqual([silent.state, silent.detail], ['dead', 'no answer within 15 s on two attempts']);
+  const reset = await probe(networkError('ECONNRESET'));
+  assert.deepEqual([reset.state, reset.detail], ['dead', 'ECONNRESET on two attempts']);
+});
+
+test('probeUrl: an unknown host or a broken certificate is dead after one request', async () => {
+  for (const code of ['ENOTFOUND', 'CERT_HAS_EXPIRED', 'ERR_TLS_CERT_ALTNAME_INVALID']) {
+    const result = await probe(networkError(code));
+    assert.equal(result.state, 'dead', code);
+    assert.deepEqual(result.methods, ['HEAD']);
+  }
+});
+
+test('probeUrl: any other 4xx is unverified', async () => {
+  assert.deepEqual((await probe(451)).state, 'unverified');
 });
 
 test('inspectGithubRepository: reads name, archive flag, licence and stars', async () => {
@@ -84,10 +139,13 @@ test('a healthy entry has no network problems', async () => {
   assert.deepEqual(await found({}, { [URL_OK]: 200, [API]: HEALTHY }), []);
 });
 
-test('url-dead and url-unverified', async () => {
+test('url-dead is an error, url-unverified a warning', async () => {
   assert.deepEqual(await found({}, { [URL_OK]: 404, [API]: HEALTHY }), ['error:url-dead']);
+  assert.deepEqual(await found({}, { [URL_OK]: 500, [API]: HEALTHY }), ['error:url-dead']);
   assert.deepEqual(await found({}, { [URL_OK]: networkError('ENOTFOUND'), [API]: HEALTHY }), ['error:url-dead']);
-  assert.deepEqual(await found({}, { [URL_OK]: 403, [API]: HEALTHY }), ['warning:url-unverified']);
+  for (const status of [401, 403, 429]) {
+    assert.deepEqual(await found({}, { [URL_OK]: status, [API]: HEALTHY }), ['warning:url-unverified'], String(status));
+  }
 });
 
 test('repository-missing, repository-archived and repository-moved', async () => {
