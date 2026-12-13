@@ -60,6 +60,17 @@ test('an entry whose url is its repository gets one link', () => {
   assert.match(line, /\[repo\]\(https:\/\/codeberg\.org\/example-org\/delta-lib\)/);
 });
 
+test('an entry without a catalog page links its name to the website', () => {
+  const input = { ...manyEntries(2), stats: {} };
+  input.lock['project-00'].url = null;
+  const lines = renderReadme(input).split('\n');
+  const bare = lines.find((text) => text.includes('Project 0]'));
+  assert.match(bare, /^- \[Project 0\]\(https:\/\/project-00\.example\.org\/\) - /);
+  assert.equal(bare.includes('[web]'), false);
+  assert.equal(bare.includes('(null)'), false);
+  assert.match(lines.find((text) => text.includes('Project 1]')), /\[web\]\(https:\/\/project-01\.example\.org\/\)/);
+});
+
 test(`below ${BADGE_LIMIT} entries stars are shields.io badges`, () => {
   const readme = renderReadme({ ...manyEntries(BADGE_LIMIT - 1), stats: { 'project-00': { stars: 7, archived: false } } });
   assert.match(readme, /!\[stars\]\(https:\/\/img\.shields\.io\/github\/stars\/example-org\/project-00\?style=flat\)/);
