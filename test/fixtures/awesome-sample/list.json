@@ -1,0 +1,23 @@
+{
+  "title": "Awesome Sample",
+  "tagline": "Sample projects used by the list-kit tests.",
+  "scope": "Projects with made-up names on example domains. Nothing here exists.",
+  "requiresOpenSource": false,
+  "catalogCategory": "cat_development",
+  "sections": [
+    {
+      "id": "tools",
+      "title": "Tools",
+      "description": "Programs that run in a terminal."
+    },
+    {
+      "id": "services",
+      "title": "Hosted services",
+      "catalogCategory": "cat_services"
+    },
+    {
+      "id": "unused",
+      "title": "Section without entries"
+    }
+  ]
+}

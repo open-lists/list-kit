@@ -1,0 +1,11 @@
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: open-lists/list-kit/.github/workflows/check.yml@main

@@ -1,0 +1,18 @@
+{
+  "name": "Alpha Tool",
+  "url": "https://alpha.example.org/",
+  "repository": "https://github.com/example-org/alpha-tool",
+  "description": "Command-line tool that converts CSV files to JSON.",
+  "kind": "software",
+  "section": "tools",
+  "tags": [
+    "cli",
+    "php"
+  ],
+  "license": "MIT",
+  "platforms": [
+    "linux",
+    "macos",
+    "windows"
+  ]
+}

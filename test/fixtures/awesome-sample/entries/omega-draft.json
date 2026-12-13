@@ -1,0 +1,11 @@
+{
+  "name": "Omega Draft",
+  "url": "https://omega.example.org/",
+  "description": "Website that lists public holidays of European countries.",
+  "kind": "website",
+  "section": "services",
+  "tags": [
+    "calendar",
+    "web"
+  ]
+}

@@ -1,0 +1,48 @@
+name: Check entries
+
+# Called by the check workflow of every list on pull_request. A pull request from a fork
+# gets a read-only token and no secrets, and this workflow never runs code from it.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check entries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the list as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # The tools live outside the workspace, so no file of the pull request can shadow them.
+      - name: Fetch list-kit
+        run: git clone --quiet --depth 1 --branch main https://github.com/open-lists/list-kit.git "$RUNNER_TEMP/list-kit"
+
+      - name: Validate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          args=(. --network)
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            # HEAD is the merge commit of the pull request; its first parent is the base branch.
+            git diff --name-only --no-renames -z HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+            args+=(--changed "$RUNNER_TEMP/changed.txt")
+            # A branch in this repository needs write access, so only forks count as outside.
+            case "$AUTHOR_ASSOCIATION" in
+              OWNER | MEMBER | COLLABORATOR) ;;
+              *)
+                if [ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]; then
+                  args+=(--outside-contributor)
+                fi
+                ;;
+            esac
+          fi
+          node "$RUNNER_TEMP/list-kit/bin/validate.mjs" "${args[@]}"

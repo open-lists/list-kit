@@ -1,0 +1,26 @@
+# Contributing
+
+## Add or correct a project
+
+Open a pull request that adds or edits one file per project in `entries/`.
+[AGENTS.md](AGENTS.md) has the file format, the rules the check enforces and the command that
+runs the check on your machine. It applies to people and to coding agents alike.
+
+- A pull request holds at most 3 entries and changes only files in `entries/`.
+- `README.md` is generated after the merge. Do not edit it.
+- If the project is yours, say so in the pull request.
+
+## Report a problem
+
+Open an issue when an address is dead, a project was abandoned or a description is wrong and you
+do not want to send the fix yourself. Use an issue for a new section too; `list.json` is changed
+by the maintainers.
+
+New tags are added in [open-lists/list-kit](https://github.com/open-lists/list-kit), in
+`data/tags.json`.
+
+## Conduct and licence
+
+The [code of conduct](https://github.com/open-lists/.github/blob/main/CODE_OF_CONDUCT.md) of the
+organization applies here. Entries are released under [CC0 1.0](LICENSE); by contributing you
+agree to that.

@@ -1,0 +1,49 @@
+name: Publish list
+
+# Called by the publish workflow of every list after a push to main. The catalog accepts the
+# OIDC token only when its job_workflow_ref claim names this file at refs/heads/main, so the
+# steps below are the only code that can write to the catalog.
+on:
+  workflow_call:
+    inputs:
+      catalog-url:
+        description: Address of the catalog that receives the entries. It is also the token audience.
+        type: string
+        default: https://katalog.nks-hub.cz
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish to the catalog
+    # The bot's own commit must not start another run. GitHub already skips pushes made with
+    # GITHUB_TOKEN, and the callers filter on entries/** and list.json; this is the third guard.
+    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: publish-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      # Always the tip of main: a re-run of an old run must not send an outdated list,
+      # because the catalog hides entries that are missing from the request.
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Fetch list-kit
+        run: git clone --quiet --depth 1 --branch main https://github.com/open-lists/list-kit.git "$RUNNER_TEMP/list-kit"
+
+      - name: Publish
+        id: publish
+        env:
+          CATALOG_URL: ${{ inputs.catalog-url }}
+        run: node "$RUNNER_TEMP/list-kit/bin/publish.mjs" .
+
+      # Runs after a partial failure too: entries that did reach the catalog get their links.
+      - name: Commit the lock and the README
+        if: ${{ !cancelled() && steps.publish.outputs.written == 'true' }}
+        run: bash "$RUNNER_TEMP/list-kit/bin/commit-as-bot.sh" "chore: update catalog lock and README" catalog.lock.json README.md

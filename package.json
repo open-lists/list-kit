@@ -1,0 +1,13 @@
+{
+  "name": "list-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Checks, catalog publishing and README generation for open-lists repositories.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

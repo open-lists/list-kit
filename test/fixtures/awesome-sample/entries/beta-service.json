@@ -1,0 +1,14 @@
+{
+  "name": "beta service",
+  "url": "https://beta.example.com",
+  "description": "Hosted service that counts page views without cookies.",
+  "kind": "service",
+  "section": "services",
+  "tags": [
+    "analytics",
+    "privacy"
+  ],
+  "platforms": [
+    "web"
+  ]
+}

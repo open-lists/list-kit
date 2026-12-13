@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/open-lists/list-kit/main/schema/entry.schema.json",
+  "title": "List entry",
+  "description": "One project in an open-lists repository. The file name without .json is the entry slug.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "url", "description", "kind", "section", "tags"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80,
+      "description": "Project name as the project itself writes it."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 300,
+      "description": "Official home of the project. Use the repository URL only when the project has no website."
+    },
+    "repository": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://(github\\.com|gitlab\\.com|codeberg\\.org)/[^/]+/[^/]+$",
+      "maxLength": 200,
+      "description": "Public source repository, without a trailing slash or .git."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 30,
+      "maxLength": 200,
+      "description": "One English sentence that says what the project does. Ends with a period."
+    },
+    "kind": {
+      "enum": ["software", "website", "service", "mcp_server"]
+    },
+    "section": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Id of a section from list.json."
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "maxLength": 40 },
+      "description": "Codes from list-kit data/tags.json."
+    },
+    "license": {
+      "type": "string",
+      "pattern": "^([A-Za-z0-9.+-]+|proprietary)$",
+      "maxLength": 40,
+      "description": "SPDX identifier of the project licence, or \"proprietary\"."
+    },
+    "platforms": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "enum": ["web", "windows", "macos", "linux", "android", "ios", "cli", "self-hosted"] }
+    },
+    "mcpEndpoint": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 300,
+      "description": "Remote MCP endpoint. Only for kind mcp_server with a hosted server."
+    }
+  },
+  "dependentRequired": {
+    "repository": ["license"]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Gamma Server",
+  "url": "https://gamma.example.net/",
+  "repository": "https://gitlab.com/example-org/gamma-server",
+  "description": "MCP server that exposes a PostgreSQL database as read-only tools.",
+  "kind": "mcp_server",
+  "section": "services",
+  "tags": [
+    "database",
+    "mcp",
+    "postgresql"
+  ],
+  "license": "GPL-3.0-or-later",
+  "mcpEndpoint": "https://gamma.example.net/mcp"
+}

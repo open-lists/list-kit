@@ -1,0 +1,58 @@
+name: Maintain list
+
+# Called weekly by every list. Refreshes stats.json and the README and keeps one issue
+# with dead addresses and archived repositories. It never edits or removes an entry.
+on:
+  workflow_call:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  maintain:
+    name: Check addresses and repositories
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: maintain-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Fetch list-kit
+        run: git clone --quiet --depth 1 --branch main https://github.com/open-lists/list-kit.git "$RUNNER_TEMP/list-kit"
+
+      - name: Check addresses and repositories
+        id: survey
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node "$RUNNER_TEMP/list-kit/bin/maintain.mjs" . --report "$RUNNER_TEMP/findings.md"
+
+      - name: Regenerate the README
+        run: node "$RUNNER_TEMP/list-kit/bin/readme.mjs" .
+
+      - name: Commit stats and the README
+        run: bash "$RUNNER_TEMP/list-kit/bin/commit-as-bot.sh" "chore: refresh stats and README" stats.json README.md
+
+      - name: Open, update or close the maintenance issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FINDINGS: ${{ steps.survey.outputs.findings }}
+          TITLE: 'Maintenance: dead addresses and archived repositories'
+        run: |
+          number=$(gh issue list --state open --search "in:title \"$TITLE\" author:app/github-actions" \
+            --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")
+          if [ "$FINDINGS" -gt 0 ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file "$RUNNER_TEMP/findings.md"
+            else
+              gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/findings.md"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "The weekly check found nothing left to fix."
+          fi

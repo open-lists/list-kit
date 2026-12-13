@@ -1,0 +1,14 @@
+{
+  "name": "Delta [lib]",
+  "url": "https://codeberg.org/example-org/delta-lib",
+  "repository": "https://codeberg.org/example-org/delta-lib",
+  "description": "Library that parses dates written in Czech and Slovak.",
+  "kind": "software",
+  "section": "tools",
+  "tags": [
+    "czech",
+    "library",
+    "slovak"
+  ],
+  "license": "Apache-2.0"
+}

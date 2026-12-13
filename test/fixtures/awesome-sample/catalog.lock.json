@@ -1,0 +1,18 @@
+{
+  "alpha-tool": {
+    "id": 101,
+    "url": "https://katalog.nks-hub.cz/en/alpha-tool"
+  },
+  "beta-service": {
+    "id": 102,
+    "url": "https://katalog.nks-hub.cz/en/beta-service"
+  },
+  "delta-lib": {
+    "id": 103,
+    "url": "https://katalog.nks-hub.cz/en/delta-lib"
+  },
+  "gamma-server": {
+    "id": 104,
+    "url": "https://katalog.nks-hub.cz/en/gamma-server"
+  }
+}
