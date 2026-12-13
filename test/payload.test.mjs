@@ -24,11 +24,20 @@ test('fingerprint changes with any value, including the order of tags', () => {
   assert.notEqual(fingerprint(base), fingerprint({ ...base, tags: ['php', 'cli'] }));
 });
 
-test('fingerprint of the alpha-tool fixture is the SHA-256 of its sorted compact JSON', () => {
+test('fingerprint of the alpha-tool fixture is the SHA-256 of its category and sorted compact JSON', () => {
   // Reference value computed outside Node:
-  // sha256(json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
+  // sha256(json.dumps({"category": category, "data": entry}, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
   const alpha = payload().entries.find((entry) => entry.slug === 'alpha-tool');
-  assert.equal(alpha.sha256, 'c7c193f0ea89a1c3f7c02b520346318f291b5c724d99a8390e6c2c50a87d0455');
+  assert.equal(alpha.sha256, 'e4e511d98623c60c1956745ef77965ccbe15046f0abd3a200bdc76172829e004');
+});
+
+test('moving a section to another catalog category changes the fingerprint of its entries', () => {
+  const list = loadValidList(FIXTURE);
+  const before = buildPayload(list, { tags: readTags(), ...SOURCE }).entries;
+  for (const section of list.settings.data.sections) section.catalogCategory = 'cat_system_tools';
+  const after = buildPayload(list, { tags: readTags(), ...SOURCE }).entries;
+  assert.equal(after[0].category, 'cat_system_tools');
+  assert.notEqual(after[0].sha256, before[0].sha256);
 });
 
 test('"$schema" is left out of the data and of the fingerprint', () => {
