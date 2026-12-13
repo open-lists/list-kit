@@ -46,4 +46,5 @@ jobs:
       # Runs after a partial failure too: entries that did reach the catalog get their links.
       - name: Commit the lock and the README
         if: ${{ !cancelled() && steps.publish.outputs.written == 'true' }}
-        run: bash "$RUNNER_TEMP/list-kit/bin/commit-as-bot.sh" "chore: update catalog lock and README" catalog.lock.json README.md
+        run: |
+          bash "$RUNNER_TEMP/list-kit/bin/commit-as-bot.sh" "chore: update catalog lock and README" catalog.lock.json README.md

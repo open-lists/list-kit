@@ -37,7 +37,8 @@ jobs:
         run: node "$RUNNER_TEMP/list-kit/bin/readme.mjs" .
 
       - name: Commit stats and the README
-        run: bash "$RUNNER_TEMP/list-kit/bin/commit-as-bot.sh" "chore: refresh stats and README" stats.json README.md
+        run: |
+          bash "$RUNNER_TEMP/list-kit/bin/commit-as-bot.sh" "chore: refresh stats and README" stats.json README.md
 
       - name: Open, update or close the maintenance issue
         env:

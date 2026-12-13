@@ -55,6 +55,14 @@ test('workflows: no expression is pasted into a shell script', () => {
   }
 });
 
+test('workflows: a one-line run command holds no ": ", which YAML would read as a mapping', () => {
+  for (const { name, text } of allWorkflows) {
+    for (const [, command] of text.matchAll(/^\s*(?:- )?run: (?!\|)(.+)$/gm)) {
+      assert.equal(command.includes(': '), false, `${name}: ${command}`);
+    }
+  }
+});
+
 test('workflows: pull_request_target is never used', () => {
   for (const { name, text } of allWorkflows) assert.equal(text.includes('pull_request_target'), false, name);
 });
