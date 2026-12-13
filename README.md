@@ -1,0 +1,160 @@
+# list-kit
+
+[![Test](https://github.com/open-lists/list-kit/actions/workflows/test.yml/badge.svg)](https://github.com/open-lists/list-kit/actions/workflows/test.yml)
+![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-brightgreen)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+Scripts and GitHub Actions workflows shared by the `awesome-*` lists of the
+[open-lists](https://github.com/open-lists) organization: they check entry files, publish them to
+the [NKS Hub catalog](https://katalog.nks-hub.cz) and generate each list's README.
+
+## How a list works
+
+1. A contributor opens a pull request that adds or edits `entries/<slug>.json`, one file per project.
+2. The `Check` workflow validates the changed files and reports problems as annotations with the fix.
+3. A maintainer merges the pull request.
+4. The `Publish` workflow sends every entry of the list to the catalog. The catalog creates, updates
+   or hides its records and answers with the address of each entry's page.
+5. The workflow writes those addresses to `catalog.lock.json`, regenerates `README.md` and commits
+   both as `github-actions[bot]`.
+
+The request always carries the whole list with a SHA-256 fingerprint per entry, so a repeated or
+missed run does no harm: the catalog compares fingerprints and changes only what differs. An entry
+that the catalog rejected is left out of the README until a later run succeeds.
+
+Once a week the `Maintain` workflow requests every address and repository, refreshes `stats.json`
+and keeps one issue listing dead addresses and archived repositories. It never edits an entry.
+
+## Requirements
+
+- Node.js 22 or newer. The scripts use only built-in modules, so there is nothing to install.
+- Git, for `bin/payload.mjs` and `bin/publish.mjs` when `--commit` is not given.
+
+## Create a new list
+
+```sh
+git clone https://github.com/open-lists/list-kit
+node list-kit/bin/new-list.mjs awesome-sample \
+  --title "Awesome Sample" \
+  --tagline "One sentence that says what the list collects." \
+  --category cat_development \
+  --open-source
+```
+
+`--category` is the default category code in the catalog. `--open-source` sets
+`requiresOpenSource`, which makes a public repository and an open-source licence mandatory for
+every entry. The script copies `templates/` into the new directory and writes `list.json` with
+one section, `general`. Edit the sections, add entries and push the directory as
+`open-lists/awesome-sample`.
+
+Three settings outside the repository are needed before the first publish:
+
+- the catalog must know the numeric id of the organization that owns the list,
+- `github-actions[bot]` must be allowed to push to `main`, for example through a bypass in the
+  branch ruleset,
+- the organization must allow workflows from `open-lists/list-kit` to be called.
+
+## Run the tools locally
+
+Every script takes the list directory as its first argument and defaults to the current one.
+
+```sh
+node bin/validate.mjs ../awesome-sample             # all entries, no network
+node bin/validate.mjs ../awesome-sample --network   # also addresses and the GitHub API
+node bin/payload.mjs ../awesome-sample --repository open-lists/awesome-sample
+node bin/readme.mjs ../awesome-sample
+node bin/maintain.mjs ../awesome-sample --report findings.md
+```
+
+`validate.mjs` exits with 0 when it finds no errors, 1 when it finds some and 2 when it could not
+run. With `--changed <file>` it checks only the listed paths, and `--outside-contributor` adds the
+limits for pull requests from outside the organization: at most 3 entries, and no file other than
+`entries/*.json`. Inside GitHub Actions the problems are printed as `::error` annotations and
+appended to the run summary.
+
+`publish.mjs` runs the whole publish step: validation, request, lock and README. To try it against
+a test catalog, pass a token yourself:
+
+```sh
+CATALOG_URL=https://catalog.example.test CATALOG_TOKEN=<token> \
+  node bin/publish.mjs ../awesome-sample --repository open-lists/awesome-sample
+```
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `CATALOG_URL` | `publish.mjs` | Catalog address and OIDC audience. Default `https://katalog.nks-hub.cz`. |
+| `CATALOG_TOKEN` | `publish.mjs` | Bearer token for a local trial. Ignored when the OIDC variables are set. |
+| `ACTIONS_ID_TOKEN_REQUEST_URL`, `ACTIONS_ID_TOKEN_REQUEST_TOKEN` | `publish.mjs` | Set by GitHub Actions for jobs with `id-token: write`. |
+| `GITHUB_REPOSITORY` | `payload.mjs`, `publish.mjs` | Repository name when `--repository` is not given. |
+| `GITHUB_TOKEN` | `validate.mjs --network`, `maintain.mjs` | Raises the GitHub API rate limit. |
+
+## Files of a list
+
+| File | Written by | Content |
+|---|---|---|
+| `list.json` | maintainers | Title, tagline, scope, sections, `requiresOpenSource`, catalog category. Schema: [`schema/list.schema.json`](schema/list.schema.json). |
+| `entries/<slug>.json` | contributors | One project. Schema: [`schema/entry.schema.json`](schema/entry.schema.json); the rules are explained in [`templates/AGENTS.md`](templates/AGENTS.md). |
+| `catalog.lock.json` | bot | `slug` to `{ id, url }` of the entry's page in the catalog. |
+| `stats.json` | bot | `slug` to `{ stars, archived }` for GitHub repositories. |
+| `README.md` | bot | Generated from the four files above. Only entries present in the lock are listed. |
+| `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `LICENSE`, `.github/` | maintainers | Copied from [`templates/`](templates). |
+
+Tags come from [`data/tags.json`](data/tags.json). To add one, open a pull request that inserts
+`"code": "English name"` in alphabetical order.
+
+## Files of this repository
+
+| Path | Purpose |
+|---|---|
+| `bin/validate.mjs` | Checks a list or the files of a pull request. |
+| `bin/payload.mjs` | Prints the request body for the catalog. |
+| `bin/publish.mjs` | Validates, calls the catalog, writes the lock and the README. |
+| `bin/readme.mjs` | Regenerates `README.md`. |
+| `bin/maintain.mjs` | Collects `stats.json` and the findings for the maintenance issue. |
+| `bin/new-list.mjs` | Creates the skeleton of a list. |
+| `bin/commit-as-bot.sh` | Commits and pushes the bot's files in the workflows. |
+| `lib/` | The code behind the scripts. `lib/schema.mjs` implements the JSON Schema keywords the two schemas use. |
+| `.github/workflows/check.yml`, `publish.yml`, `maintain.yml` | Reusable workflows that the lists call. |
+| `templates/` | Files every list starts with, including the three calling workflows. |
+
+## Workflow security
+
+- `check.yml` runs on `pull_request`, never on `pull_request_target`, with `contents: read`. The
+  pull request is checked out as data; the scripts come from a separate clone of this repository
+  outside the workspace.
+- `publish.yml` runs only for `refs/heads/main` and one run at a time per repository. It asks
+  GitHub for an OIDC token whose audience is the catalog address. The catalog accepts the token
+  only when the `repository_owner_id` claim is the organization and `job_workflow_ref` starts with
+  `open-lists/list-kit/.github/workflows/publish.yml@refs/heads/main`, so a fork or a workflow
+  written elsewhere cannot write to the catalog. No secret is stored anywhere.
+- The bot's commit touches `catalog.lock.json`, `README.md` and `stats.json` only. A push made with
+  `GITHUB_TOKEN` does not start another run, and the calling workflow also filters on
+  `entries/**` and `list.json`.
+- `actions/checkout` is the only third-party action and is pinned to a commit SHA.
+
+A pull request can edit the calling workflow of its own list, and GitHub then runs the edited
+version. To make the check binding, require the `check.yml` workflow of this repository in an
+organization ruleset.
+
+## Testing
+
+```sh
+node --test
+```
+
+The tests cover every validation rule with a passing and a failing case, the fingerprint of the
+request body, a README snapshot, and `publish.mjs` against a local HTTP server that plays the
+catalog and the OIDC provider.
+
+## Contributing
+
+1. Fork the repository.
+2. Create a branch.
+3. Make the change and add a test for it; `node --test` must pass.
+4. Commit with a Conventional Commits message, such as `feat: add tag for home automation`.
+5. Open a pull request.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The data of the lists is released under
+CC0 1.0; its text is in [`templates/LICENSE`](templates/LICENSE).

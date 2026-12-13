@@ -68,7 +68,7 @@ test('json: a file that does not parse is reported with the line of the error', 
 });
 
 test('json: a byte order mark gets its own message', () => {
-  const text = `﻿${JSON.stringify(ENTRY)}`;
+  const text = `\uFEFF${JSON.stringify(ENTRY)}`;
   const list = makeList({});
   list.entries.push({ slug: 'alpha', file: 'entries/alpha.json', text, error: new SyntaxError('Unexpected token') });
   assert.match(problemsOf(list)[0].message, /byte order mark/);
@@ -229,7 +229,7 @@ test('description-emoji: pictographs and flags are rejected, accented letters ar
   assert.deepEqual(rules('Dictionary of Czech words such as řeřicha.'), []);
   assert.deepEqual(rules('Rocket launcher \u{1F680} for deployments.'), ['description-emoji']);
   assert.deepEqual(rules('Holiday calendar for \u{1F1E8}\u{1F1FF} and Slovakia.'), ['description-emoji']);
-  assert.deepEqual(rules('Loved ❤️ by its users.'), ['description-emoji']);
+  assert.deepEqual(rules('Loved \u2764\uFE0F by its users.'), ['description-emoji']);
 });
 
 test('description-link: addresses and Markdown links are rejected, dotted names are not', () => {

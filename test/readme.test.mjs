@@ -63,14 +63,14 @@ test('an entry whose url is its repository gets one link', () => {
 test(`below ${BADGE_LIMIT} entries stars are shields.io badges`, () => {
   const readme = renderReadme({ ...manyEntries(BADGE_LIMIT - 1), stats: { 'project-00': { stars: 7, archived: false } } });
   assert.match(readme, /!\[stars\]\(https:\/\/img\.shields\.io\/github\/stars\/example-org\/project-00\?style=flat\)/);
-  assert.equal(readme.includes('★'), false);
+  assert.equal(readme.includes('\u2605'), false);
 });
 
 test(`from ${BADGE_LIMIT} entries on stars are numbers from stats.json`, () => {
   const readme = renderReadme({ ...manyEntries(BADGE_LIMIT), stats: { 'project-00': { stars: 1250, archived: false } } });
   assert.equal(readme.includes('img.shields.io/github/stars'), false);
   const lines = readme.split('\n');
-  assert.match(lines.find((line) => line.includes('[Project 0]')), /\[repo\]\(https:\/\/github\.com\/example-org\/project-00\) ★ 1250$/);
+  assert.match(lines.find((line) => line.includes('[Project 0]')), /\[repo\]\(https:\/\/github\.com\/example-org\/project-00\) \u2605 1250$/);
   assert.match(lines.find((line) => line.includes('[Project 1]')), /\[repo\]\(https:\/\/github\.com\/example-org\/project-01\)$/);
 });
 
