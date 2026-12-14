@@ -48,10 +48,18 @@ test('a section without listed entries is left out of the body and of the conten
 
 test('sections follow list.json order and entries are sorted by name without case', () => {
   const readme = renderReadme(fixture());
-  const order = ['## Tools', '[Alpha Tool]', '[Delta \\[lib\\]]', '## Hosted services', '[beta service]', '[Gamma Server]', '## Contributing', '## License']
+  const order = ['## Tools', '[Alpha Tool]', '[Delta \\[lib\\]]', '## Hosted services', '[beta service]', '[Gamma Server]', '## Contributing']
     .map((text) => readme.indexOf(text));
   assert.equal(order.includes(-1), false);
   assert.deepEqual(order, order.toSorted((a, b) => a - b));
+});
+
+test('the README follows the awesome-lint rules for the heading, contents and licence', () => {
+  const readme = renderReadme(fixture());
+  assert.match(readme, /^# .+ \[!\[Awesome\]\(https:\/\/awesome\.re\/badge\.svg\)\]\(https:\/\/awesome\.re\)\n/);
+  assert.equal(readme.includes('](#contributing)'), false);
+  assert.equal(readme.includes('## License'), false);
+  assert.equal(readme.split('](LICENSE)').length - 1, 1);
 });
 
 test('an entry whose url is its repository gets one link', () => {
@@ -89,5 +97,5 @@ test('a section named like a fixed heading gets a numbered anchor', () => {
   const input = fixture();
   input.settings = { ...input.settings, sections: [{ id: 'tools', title: 'License' }, { id: 'services', title: 'Contents' }] };
   const readme = renderReadme(input);
-  assert.match(readme, /- \[License\]\(#license\)\n- \[Contents\]\(#contents-1\)\n- \[Contributing\]\(#contributing\)\n- \[License\]\(#license-1\)/);
+  assert.match(readme, /- \[License\]\(#license\)\n- \[Contents\]\(#contents-1\)\n\n/);
 });

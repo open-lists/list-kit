@@ -1,4 +1,4 @@
-# Awesome Sample
+# Awesome Sample [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
 
 > Sample projects used by the list-kit tests.
 
@@ -10,8 +10,6 @@ Projects with made-up names on example domains. Nothing here exists.
 
 - [Tools](#tools)
 - [Hosted services](#hosted-services)
-- [Contributing](#contributing)
-- [License](#license)
 
 ## Tools
 
@@ -32,6 +30,4 @@ This README is generated after every merge, so changes made to it by hand are ov
 
 Every entry is also published in the [NKS Hub catalog](https://katalog.nks-hub.cz), and each project name above links to its catalog page.
 
-## License
-
-[CC0 1.0 Universal](LICENSE). The list data is dedicated to the public domain. Icons and images belong to their projects; CC0 does not cover them.
+The list data is dedicated to the public domain under CC0 1.0. Icons and images belong to their projects; CC0 does not cover them.

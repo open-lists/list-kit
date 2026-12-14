@@ -143,7 +143,7 @@ test('new-list: creates a skeleton that passes validation and calls the shared w
   assert.deepEqual(readdirSync(join(target, 'images')), ['.gitkeep']);
   assert.equal(readFileSync(join(target, 'catalog.lock.json'), 'utf8'), '{}\n');
   assert.match(readFileSync(join(target, 'LICENSE'), 'utf8'), /^Creative Commons Legal Code\n\nCC0 1\.0 Universal/);
-  assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /^# Awesome Sample\n\n> Sample projects used by the tests\.\n/);
+  assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /^# Awesome Sample \[!\[Awesome\].+\n\n> Sample projects used by the tests\.\n/);
   for (const name of ['check', 'publish', 'maintain']) {
     assert.match(readFileSync(join(target, '.github', 'workflows', `${name}.yml`), 'utf8'),
       new RegExp(`uses: open-lists/list-kit/\\.github/workflows/${name}\\.yml@main`));
