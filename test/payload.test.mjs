@@ -28,7 +28,7 @@ test('fingerprint of the alpha-tool fixture is the SHA-256 of its category and s
   // Reference value computed outside Node:
   // sha256(json.dumps({"category": category, "data": entry}, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
   const alpha = payload().entries.find((entry) => entry.slug === 'alpha-tool');
-  assert.equal(alpha.sha256, 'e4e511d98623c60c1956745ef77965ccbe15046f0abd3a200bdc76172829e004');
+  assert.equal(alpha.sha256, '872431462814bfd3bbef9fd58fe0edb8112428a685fae753aea614fbe1eae4e7');
 });
 
 test('moving a section to another catalog category changes the fingerprint of its entries', () => {
@@ -38,6 +38,17 @@ test('moving a section to another catalog category changes the fingerprint of it
   const after = buildPayload(list, { tags: readTags(), ...SOURCE }).entries;
   assert.equal(after[0].category, 'cat_system_tools');
   assert.notEqual(after[0].sha256, before[0].sha256);
+});
+
+test('catalogCategory of an entry replaces the category of its section and is left out of the data', () => {
+  const list = loadValidList(FIXTURE);
+  const build = () => buildPayload(list, { tags: readTags(), ...SOURCE }).entries[0];
+  const before = build();
+  list.entries[0].data = { ...list.entries[0].data, catalogCategory: 'cat_development_cli' };
+  const after = build();
+  assert.equal(after.category, 'cat_development_cli');
+  assert.notEqual(after.sha256, before.sha256);
+  assert.deepEqual(after.data, before.data);
 });
 
 test('"$schema" is left out of the data and of the fingerprint', () => {
@@ -76,17 +87,17 @@ test('payload lists every entry by slug with the category of its section', () =>
   const categories = Object.fromEntries(payload().entries.map((entry) => [entry.slug, entry.category]));
   assert.deepEqual(categories, {
     'alpha-tool': 'cat_development',
-    'beta-service': 'cat_services',
+    'beta-service': 'cat_networking',
     'delta-lib': 'cat_development',
-    'gamma-server': 'cat_services',
-    'omega-draft': 'cat_services',
+    'gamma-server': 'cat_networking',
+    'omega-draft': 'cat_networking',
   });
 });
 
 test('payload tags are the used codes only, sorted, with their names', () => {
   const { tags } = payload();
-  assert.deepEqual(Object.keys(tags), ['analytics', 'calendar', 'cli', 'czech', 'database', 'library', 'mcp', 'php',
-    'postgresql', 'privacy', 'slovak', 'web']);
+  assert.deepEqual(Object.keys(tags), ['calendar', 'cookieless', 'czech', 'database', 'json', 'localization', 'mcp',
+    'open-data', 'php', 'postgresql', 'privacy', 'slovak']);
   assert.equal(tags.postgresql, 'PostgreSQL');
 });
 

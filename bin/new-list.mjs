@@ -2,14 +2,14 @@
 import { cpSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { KIT_ROOT, loadValidList, readSchema } from '../lib/list.mjs';
+import { KIT_ROOT, loadValidList, readCategories, readSchema } from '../lib/list.mjs';
 import { writeReadme } from '../lib/readme.mjs';
 import { validateSchema } from '../lib/schema.mjs';
 
 const USAGE = `Usage: node bin/new-list.mjs <dir> --title <title> --tagline <sentence> --category <cat_code> [--open-source]
 
 Creates the skeleton of a list repository in <dir>, whose name must start with "awesome-".
---category is the default category code in the catalog. --open-source sets requiresOpenSource.
+--category is the default category code in the catalog, one of list-kit data/categories.json. --open-source sets requiresOpenSource.
 The list starts with one section, "general"; edit list.json to add the real ones.`;
 
 const fail = (message) => {
@@ -35,6 +35,9 @@ const { values, positionals: [target] } = args;
 if (!target || !values.title || !values.tagline || !values.category) fail('A required argument is missing.');
 if (!/^awesome-[a-z0-9]+(-[a-z0-9]+)*$/.test(basename(resolve(target)))) {
   fail('The directory name must be "awesome-" followed by lowercase words joined with hyphens.');
+}
+if (!Object.hasOwn(readCategories(), values.category)) {
+  fail(`${values.category} is not in data/categories.json.`);
 }
 if (existsSync(target) && readdirSync(target).length > 0) fail(`${target} already exists and is not empty.`);
 

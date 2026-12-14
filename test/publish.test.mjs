@@ -99,7 +99,7 @@ test('partial failure: exit code 1, reasons printed, failed entries stay out of 
     ok('beta-service', 'linked', 202),
     ok('delta-lib', 'restored', 103),
     failed('gamma-server', 'The repository address belongs to another entry.'),
-    failed('omega-draft', 'The category cat_services does not exist.'),
+    failed('omega-draft', 'The category cat_networking does not exist.'),
     { slug: 'removed-entry', status: 'hidden', entryId: 90, url: null, error: null },
   ] }]);
   t.after(catalog.close);
@@ -108,7 +108,7 @@ test('partial failure: exit code 1, reasons printed, failed entries stay out of 
   const run = await runPublish(dir, { CATALOG_URL: catalog.url, CATALOG_TOKEN: 'local-token' });
 
   assert.equal(run.code, 1);
-  assert.match(run.stdout, /`omega-draft`: The category cat_services does not exist\./);
+  assert.match(run.stdout, /`omega-draft`: The category cat_networking does not exist\./);
   assert.match(run.stdout, /`gamma-server`: The repository address belongs to another entry\./);
   const lock = JSON.parse(read(dir, 'catalog.lock.json'));
   // gamma-server was published before, so its page still exists and the old record stays.

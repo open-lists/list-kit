@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { KIT_ROOT, readSchema, readTags } from '../lib/list.mjs';
+import { KIT_ROOT, readCategories, readSchema, readTags } from '../lib/list.mjs';
 
 const SHARED = join(KIT_ROOT, '.github', 'workflows');
 const CALLERS = join(KIT_ROOT, 'templates', '.github', 'workflows');
@@ -33,11 +33,25 @@ test('tags.json: codes fit the entry schema and are sorted', () => {
   assert.ok(codes.length > 50);
   for (const code of codes) {
     assert.match(code, pattern);
-    assert.ok(code.length <= 40, code);
+    // The catalog refuses a whole run with a code of one character.
+    assert.ok(code.length >= 2 && code.length <= 40, code);
     assert.equal(typeof tags[code], 'string');
     assert.ok(tags[code].trim().length > 0, code);
   }
   assert.deepEqual(codes, codes.toSorted());
+});
+
+test('categories.json: codes fit the schemas and are sorted, and no tag repeats a category name', () => {
+  const categories = readCategories();
+  const codes = Object.keys(categories);
+  for (const schema of [readSchema('entry'), readSchema('list')]) {
+    const pattern = new RegExp(schema.properties.catalogCategory.pattern);
+    for (const code of codes) assert.match(code, pattern);
+  }
+  assert.deepEqual(codes, codes.toSorted());
+
+  const names = new Set(Object.values(categories).map((name) => name.toLowerCase()));
+  assert.deepEqual(Object.values(readTags()).filter((name) => names.has(name.toLowerCase())), []);
 });
 
 test('workflows: every action is pinned to a full commit SHA', () => {

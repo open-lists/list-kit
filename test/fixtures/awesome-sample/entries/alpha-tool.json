@@ -6,7 +6,7 @@
   "kind": "software",
   "section": "tools",
   "tags": [
-    "cli",
+    "json",
     "php"
   ],
   "license": "MIT",

@@ -42,9 +42,14 @@
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
       "description": "Id of a section from list.json."
     },
+    "catalogCategory": {
+      "type": "string",
+      "pattern": "^cat_[a-z0-9_]+$",
+      "description": "Code from list-kit data/categories.json. Only for a project that does not fit the category of its section."
+    },
     "tags": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 2,
       "maxItems": 6,
       "uniqueItems": true,
       "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "maxLength": 40 },

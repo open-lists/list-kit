@@ -27,7 +27,7 @@
     "catalogCategory": {
       "type": "string",
       "pattern": "^cat_[a-z0-9_]+$",
-      "description": "Default category code in the NKS Hub catalog."
+      "description": "Default category code in the NKS Hub catalog, from list-kit data/categories.json."
     },
     "sections": {
       "type": "array",

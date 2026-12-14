@@ -33,7 +33,7 @@ changes those files and nothing else.
   "description": "Debugging tool for PHP that shows errors, logs and a debug bar.",
   "kind": "software",
   "section": "nette",
-  "tags": ["debugging", "php"],
+  "tags": ["php", "nette", "debugging"],
   "license": "BSD-3-Clause",
   "platforms": ["web"]
 }
@@ -47,7 +47,8 @@ changes those files and nothing else.
 | `description` | yes | One English sentence, 30 to 200 characters, ending with a period. It says what the project does. |
 | `kind` | yes | `software`, `website`, `service` or `mcp_server`. |
 | `section` | yes | An `id` from `sections` in `list.json`. |
-| `tags` | yes | 1 to 6 codes from [`data/tags.json`](https://github.com/open-lists/list-kit/blob/main/data/tags.json) in list-kit. |
+| `catalogCategory` | no | Code from [`data/categories.json`](https://github.com/open-lists/list-kit/blob/main/data/categories.json) in list-kit, when the project does not fit the category of its section. See "Choosing the category". |
+| `tags` | yes | 2 to 6 codes from [`data/tags.json`](https://github.com/open-lists/list-kit/blob/main/data/tags.json) in list-kit. See "Choosing tags". |
 | `license` | with `repository` | SPDX identifier from the repository, such as `MIT` or `Apache-2.0`. `proprietary` is accepted only when `requiresOpenSource` is `false`. |
 | `platforms` | no | Any of `web`, `windows`, `macos`, `linux`, `android`, `ios`, `cli`, `self-hosted`. |
 | `mcpEndpoint` | no | `https://` address of a hosted MCP server. Only with `"kind": "mcp_server"`. |
@@ -65,6 +66,29 @@ State what the project does and for what: the task, the input, the protocol, the
 The check rejects these words: modern, fast, powerful, seamless, robust, blazing, best, awesome,
 amazing, revolutionary, cutting-edge, next-generation, easy-to-use, simple yet. It also rejects
 emoji, links and line breaks.
+
+### Choosing tags
+
+Tags say what the project is, whom it is for and which technology its users work with. They are
+the filter of the catalog, so a tag helps only when every project it fits carries it.
+
+- Pick the codes a person looking for this kind of project would filter by, such as `docker`, `php`
+  and `wordpress` for a WordPress stack in containers.
+- Do not repeat what other fields say. There are no tags for platforms, for an open-source licence,
+  for self-hosting or for a whole catalog category.
+- The language a project is written in is a tag only when its users meet it, as with a library
+  or an SDK.
+- `mcp` marks an MCP server and a program with a built-in one. `czech` and `slovak` say that the
+  author or the company comes from Czechia or Slovakia.
+- A project that is in more than one list has the same tags in all of them.
+
+### Choosing the category
+
+The catalog category comes from the section: `list.json` sets one for the whole list, and a section
+can have its own. Leave `catalogCategory` out when that category fits. Set it on the entry only
+when the section mixes several fields, for example a database tool in a section of developer tools.
+The check rejects a code that is not in `data/categories.json` and one that repeats the category of
+the section.
 
 ### Missing tag or section
 
@@ -99,7 +123,7 @@ Every pull request runs the `Check` workflow. It reports problems as annotations
 files and in the run summary, each with the fix. It checks that:
 
 - the file name is a valid slug and the file is valid JSON with the fields above,
-- `section` and every tag exist,
+- `section`, `catalogCategory` and every tag exist,
 - no other entry has the same `url` or `repository` (a trailing slash and letter case of the host
   do not make an address different),
 - the description follows the rules above,

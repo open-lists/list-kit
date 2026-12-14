@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { loadList, readTags } from '../lib/list.mjs';
+import { loadList, readCategories, readTags } from '../lib/list.mjs';
 import { checkNetwork } from '../lib/network.mjs';
 import { countLevels, printReport } from '../lib/report.mjs';
 import { validateList } from '../lib/validate.mjs';
@@ -55,6 +55,7 @@ const changed = args.values.changed ? readPaths(args.values.changed) : null;
 const list = loadList(args.positionals[0] ?? '.');
 const { problems, targets, icons } = validateList(list, {
   tags: readTags(args.values.tags),
+  categories: readCategories(),
   changed,
   outsideContributor: args.values['outside-contributor'],
 });

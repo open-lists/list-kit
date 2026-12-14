@@ -4,12 +4,12 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, wri
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { KIT_ROOT, loadList, readTags } from '../lib/list.mjs';
+import { KIT_ROOT, loadList, readCategories, readTags } from '../lib/list.mjs';
 import { formatAnnotations, formatSummary } from '../lib/report.mjs';
 import { validateList } from '../lib/validate.mjs';
 
 const FIXTURE = join(KIT_ROOT, 'test', 'fixtures', 'awesome-sample');
-const BROKEN = '{\n  "name": "Broken",\n  "url": "https://broken.example.org/",\n  "description": "Too short.",\n  "kind": "software",\n  "section": "tools",\n  "tags": ["cli"]\n}\n';
+const BROKEN = '{\n  "name": "Broken",\n  "url": "https://broken.example.org/",\n  "description": "Too short.",\n  "kind": "software",\n  "section": "tools",\n  "tags": ["json", "php"]\n}\n';
 
 function tempDir(t) {
   const dir = mkdtempSync(join(tmpdir(), 'list-kit-cli-'));
@@ -150,7 +150,7 @@ test('new-list: creates a skeleton that passes validation and calls the shared w
 
   const list = loadList(target);
   assert.equal(list.settings.data.requiresOpenSource, true);
-  assert.deepEqual(validateList(list, { tags: readTags() }).problems, []);
+  assert.deepEqual(validateList(list, { tags: readTags(), categories: readCategories() }).problems, []);
 });
 
 test('new-list: refuses a wrong name, invalid settings and a directory that is in use', (t) => {
@@ -164,6 +164,10 @@ test('new-list: refuses a wrong name, invalid settings and a directory that is i
   assert.equal(short.code, 2);
   assert.match(short.stderr, /"tagline" has 10 characters/);
   assert.equal(existsSync(join(parent, 'awesome-short')), false);
+
+  const unknown = run('new-list.mjs', [join(parent, 'awesome-unknown'), ...args.with(-1, 'cat_missing')]);
+  assert.equal(unknown.code, 2);
+  assert.match(unknown.stderr, /cat_missing is not in data\/categories\.json/);
 
   const target = join(parent, 'awesome-sample');
   assert.equal(run('new-list.mjs', [target, ...args]).code, 0);

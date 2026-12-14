@@ -13,7 +13,7 @@
     {
       "id": "services",
       "title": "Hosted services",
-      "catalogCategory": "cat_services"
+      "catalogCategory": "cat_networking"
     },
     {
       "id": "unused",

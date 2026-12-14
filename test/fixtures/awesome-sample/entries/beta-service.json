@@ -5,7 +5,7 @@
   "kind": "service",
   "section": "services",
   "tags": [
-    "analytics",
+    "cookieless",
     "privacy"
   ],
   "platforms": [

@@ -47,7 +47,8 @@ node list-kit/bin/new-list.mjs awesome-sample \
   --open-source
 ```
 
-`--category` is the default category code in the catalog. `--open-source` sets
+`--category` is the default category code in the catalog, one of
+[`data/categories.json`](data/categories.json). `--open-source` sets
 `requiresOpenSource`: every entry then needs a public repository and a licence other than
 `proprietary`. The script copies `templates/` into the new directory and writes `list.json` with
 one section, `general`. Edit the sections, add entries and push the directory as
@@ -115,13 +116,22 @@ the file header and walks its chunks up to `IEND`; it does not decode the image.
 icon without an entry of the same slug and on any other file in `icons/`. Icons belong to their
 projects and are not covered by the CC0 licence of the lists.
 
+An entry is published in the catalog category of its section. `list.json` sets the default for the
+list, a section can override it, and `catalogCategory` in an entry overrides both. The codes are in
+[`data/categories.json`](data/categories.json) with their English names. The file mirrors the
+category tree of the catalog: a new category is created there first and added here afterwards,
+because the catalog rejects an entry with a code it does not know.
+
 Tags come from [`data/tags.json`](data/tags.json). To add one, open a pull request that inserts
-`"code": "English name"` in alphabetical order.
+`"code": "English name"` in alphabetical order. A new tag should fit at least two projects. There
+are no tags for platforms, licences, hosting or whole categories, because those are separate fields
+and filters in the catalog; a test compares the tag names with the category names.
 
 ## Files of this repository
 
 | Path | Purpose |
 |---|---|
+| `data/` | Allowed tags and catalog categories, each as code and English name. |
 | `bin/validate.mjs` | Checks a list or the files of a pull request. |
 | `bin/payload.mjs` | Prints the request body for the catalog. |
 | `bin/publish.mjs` | Validates, calls the catalog, writes the lock and the README. |

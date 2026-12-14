@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkDescription, urlKey, validateList } from '../lib/validate.mjs';
 
-const TAGS = { cli: 'CLI', php: 'PHP' };
+const TAGS = { json: 'JSON', php: 'PHP' };
+const CATEGORIES = { cat_development: 'Development', cat_games: 'Games' };
 const SETTINGS = {
   title: 'Awesome Sample',
   tagline: 'Sample projects used by the tests.',
@@ -17,7 +18,7 @@ const ENTRY = {
   description: 'Command-line tool that converts CSV files to JSON.',
   kind: 'software',
   section: 'tools',
-  tags: ['cli'],
+  tags: ['json', 'php'],
   license: 'MIT',
 };
 
@@ -32,7 +33,7 @@ function makeList(entries, settings = {}) {
   };
 }
 
-const problemsOf = (list, options = {}) => validateList(list, { tags: TAGS, ...options }).problems;
+const problemsOf = (list, options = {}) => validateList(list, { tags: TAGS, categories: CATEGORIES, ...options }).problems;
 const rulesOf = (list, options) => problemsOf(list, options).map((problem) => problem.rule);
 const entryRules = (changes, settings) => rulesOf(makeList({ alpha: { ...ENTRY, ...changes } }, settings));
 const without = (field) => {
@@ -123,14 +124,14 @@ test('schema: kind, platforms and unknown fields', () => {
   assert.deepEqual(entryRules({ $schema: 'https://example.org/entry.schema.json' }), []);
 });
 
-test('schema: 1 to 6 distinct tags', () => {
-  assert.deepEqual(entryRules({ tags: [] }), ['schema']);
-  assert.deepEqual(entryRules({ tags: ['cli', 'cli'] }), ['schema']);
+test('schema: 2 to 6 distinct tags', () => {
+  assert.deepEqual(entryRules({ tags: ['json'] }), ['schema']);
+  assert.deepEqual(entryRules({ tags: ['json', 'json'] }), ['schema']);
   const seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
   const tags = Object.fromEntries(seven.map((code) => [code, code]));
   const list = (count) => makeList({ alpha: { ...ENTRY, tags: seven.slice(0, count) } });
-  assert.deepEqual(validateList(list(6), { tags }).problems, []);
-  assert.deepEqual(validateList(list(7), { tags }).problems.map((problem) => problem.rule), ['schema']);
+  assert.deepEqual(problemsOf(list(6), { tags }), []);
+  assert.deepEqual(rulesOf(list(7), { tags }), ['schema']);
 });
 
 test('schema: license is required together with repository', () => {
@@ -147,8 +148,8 @@ test('section: the id must exist in list.json', () => {
 });
 
 test('tag: every code must exist in the tag list', () => {
-  assert.deepEqual(entryRules({ tags: ['cli', 'php'] }), []);
-  const [problem] = problemsOf(makeList({ alpha: { ...ENTRY, tags: ['cli', 'cobol'] } }));
+  assert.deepEqual(entryRules({ tags: ['php', 'json'] }), []);
+  const [problem] = problemsOf(makeList({ alpha: { ...ENTRY, tags: ['php', 'cobol'] } }));
   assert.equal(problem.rule, 'tag');
   assert.match(problem.message, /"cobol"/);
 });
@@ -286,6 +287,23 @@ test('list.json: missing, unparsable and invalid settings', () => {
   assert.deepEqual(rulesOf(makeList({}, { sections: [] })), ['schema']);
 });
 
+test('category: only codes from data/categories.json, in list.json and in an entry', () => {
+  const sections = (catalogCategory) => [{ id: 'tools', title: 'Tools', catalogCategory }];
+  assert.deepEqual(rulesOf(makeList({}, { sections: sections('cat_games') })), []);
+  assert.deepEqual(rulesOf(makeList({}, { sections: sections('cat_missing') })), ['category']);
+  assert.deepEqual(rulesOf(makeList({}, { catalogCategory: 'cat_missing' })), ['category']);
+  assert.deepEqual(entryRules({ catalogCategory: 'cat_games' }), []);
+  assert.deepEqual(entryRules({ catalogCategory: 'cat_missing' }), ['category']);
+  assert.deepEqual(entryRules({ catalogCategory: 'games' }), ['schema']);
+});
+
+test('category: an entry must not repeat the category of its section', () => {
+  assert.deepEqual(entryRules({ catalogCategory: 'cat_development' }), ['category']);
+  const sections = [{ id: 'tools', title: 'Tools', catalogCategory: 'cat_games' }];
+  assert.deepEqual(entryRules({ catalogCategory: 'cat_games' }, { sections }), ['category']);
+  assert.deepEqual(entryRules({ catalogCategory: 'cat_development' }, { sections }), []);
+});
+
 test('list-sections: section ids are unique', () => {
   const sections = [{ id: 'tools', title: 'Tools' }, { id: 'tools', title: 'More tools' }];
   assert.deepEqual(rulesOf(makeList({}, { sections })), ['list-sections']);
@@ -294,7 +312,7 @@ test('list-sections: section ids are unique', () => {
 test('changed mode checks only the listed entries and list.json only when it changed', () => {
   const list = makeList({ alpha: ENTRY, broken: { ...ENTRY, kind: 'app', url: 'https://broken.example.org/', repository: 'https://github.com/example-org/broken' } },
     { catalogCategory: 'development' });
-  const result = validateList(list, { tags: TAGS, changed: ['entries/alpha.json'] });
+  const result = validateList(list, { tags: TAGS, categories: CATEGORIES, changed: ['entries/alpha.json'] });
   assert.deepEqual(result.problems, []);
   assert.deepEqual(result.targets.map((entry) => entry.slug), ['alpha']);
   assert.deepEqual(rulesOf(list, { changed: ['entries/broken.json'] }), ['schema']);
