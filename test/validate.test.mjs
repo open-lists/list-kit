@@ -3,7 +3,9 @@ import test from 'node:test';
 import { checkDescription, urlKey, validateList } from '../lib/validate.mjs';
 
 const TAGS = { json: 'JSON', php: 'PHP' };
-const CATEGORIES = { cat_development: 'Development', cat_games: 'Games' };
+const CATEGORIES = {
+  cat_development: 'Development', cat_development_cli: 'Command line', cat_games: 'Games', cat_maps: 'Maps', cat_maps_weather: 'Weather',
+};
 const SETTINGS = {
   title: 'Awesome Sample',
   tagline: 'Sample projects used by the tests.',
@@ -333,6 +335,35 @@ test('category: an entry must not repeat the category of its section', () => {
   const sections = [{ id: 'tools', title: 'Tools', catalogCategory: 'cat_games' }];
   assert.deepEqual(entryRules({ catalogCategory: 'cat_games' }, { sections }), ['category']);
   assert.deepEqual(entryRules({ catalogCategory: 'cat_development' }, { sections }), []);
+});
+
+test('alsoIn: one or two different codes from data/categories.json', () => {
+  assert.deepEqual(entryRules({ alsoIn: ['cat_games'] }), []);
+  assert.deepEqual(entryRules({ alsoIn: ['cat_games', 'cat_maps'] }), []);
+  assert.deepEqual(entryRules({ alsoIn: ['cat_missing'] }), ['category']);
+  assert.deepEqual(entryRules({ alsoIn: [] }), ['schema']);
+  assert.deepEqual(entryRules({ alsoIn: ['cat_games', 'cat_games'] }), ['schema']);
+  assert.deepEqual(entryRules({ alsoIn: ['cat_games', 'cat_maps', 'cat_maps_weather'] }), ['schema', 'category']);
+  assert.deepEqual(entryRules({ alsoIn: 'cat_games' }), ['schema']);
+  assert.deepEqual(entryRules({ alsoIn: ['games'] }), ['schema']);
+  assert.deepEqual(entryRules({ alsoIn: [3] }), ['schema']);
+});
+
+test('alsoIn: the main category is not repeated, whether the entry or its section sets it', () => {
+  assert.deepEqual(entryRules({ alsoIn: ['cat_development'] }), ['category']);
+  assert.deepEqual(entryRules({ catalogCategory: 'cat_games', alsoIn: ['cat_games'] }), ['category']);
+  assert.deepEqual(entryRules({ catalogCategory: 'cat_games', alsoIn: ['cat_development'] }), []);
+  const sections = [{ id: 'tools', title: 'Tools', catalogCategory: 'cat_games' }];
+  assert.deepEqual(entryRules({ alsoIn: ['cat_games'] }, { sections }), ['category']);
+});
+
+test('alsoIn: a category and its subcategory are not named together', () => {
+  assert.deepEqual(entryRules({ alsoIn: ['cat_development_cli'] }), ['category']);
+  assert.deepEqual(entryRules({ catalogCategory: 'cat_development_cli', alsoIn: ['cat_development'] }), ['category']);
+  assert.deepEqual(entryRules({ alsoIn: ['cat_maps', 'cat_maps_weather'] }), ['category']);
+  const [problem] = problemsOf(makeList({ alpha: { ...ENTRY, alsoIn: ['cat_maps_weather', 'cat_maps'] } }));
+  assert.equal(problem.line, 13);
+  assert.match(problem.message, /"cat_maps" includes its subcategory "cat_maps_weather"/);
 });
 
 test('list-sections: section ids are unique', () => {

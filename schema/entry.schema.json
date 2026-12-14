@@ -47,6 +47,14 @@
       "pattern": "^cat_[a-z0-9_]+$",
       "description": "Code from list-kit data/categories.json. Only for a project that does not fit the category of its section."
     },
+    "alsoIn": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^cat_[a-z0-9_]+$" },
+      "description": "Codes of other categories from list-kit data/categories.json where people would look for the project."
+    },
     "tags": {
       "type": "array",
       "minItems": 2,

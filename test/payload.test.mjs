@@ -51,6 +51,19 @@ test('catalogCategory of an entry replaces the category of its section and is le
   assert.deepEqual(after.data, before.data);
 });
 
+test('alsoIn travels next to the category, moves the fingerprint and is left out of the data', () => {
+  const list = loadValidList(FIXTURE);
+  const build = () => buildPayload(list, { tags: readTags(), ...SOURCE }).entries[0];
+  const before = build();
+  assert.equal('alsoIn' in before, false);
+  list.entries[0].data = { ...list.entries[0].data, alsoIn: ['cat_system_tools_files', 'cat_analytics'] };
+  const after = build();
+  assert.deepEqual(after.alsoIn, ['cat_system_tools_files', 'cat_analytics']);
+  assert.deepEqual(after.data, before.data);
+  // Reference value computed outside Node, like the one of the alpha-tool fixture above, with "alsoIn" as a third key.
+  assert.equal(after.sha256, '78d67e8b456da56eb8e7fbc848907f9c9c6009c983f3759b708a6a6a0770d0d0');
+});
+
 test('"$schema" is left out of the data and of the fingerprint', () => {
   const list = loadValidList(FIXTURE);
   const before = buildPayload(list, { tags: readTags(), ...SOURCE }).entries[0];
