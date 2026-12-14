@@ -49,6 +49,7 @@ in `images/`. A pull request changes those files and nothing else.
 | `kind` | yes | `software`, `website`, `service` or `mcp_server`. See "Choosing the kind". |
 | `section` | yes | An `id` from `sections` in `list.json`. |
 | `catalogCategory` | no | Code from [`data/categories.json`](https://github.com/open-lists/list-kit/blob/main/data/categories.json) in list-kit, when the project does not fit the category of its section. See "Choosing the category". |
+| `alsoIn` | no | 1 or 2 more codes from the same file, such as `["cat_analytics"]`, when people would look for the project in another category too. See "Choosing the category". |
 | `tags` | yes | 2 to 6 codes from [`data/tags.json`](https://github.com/open-lists/list-kit/blob/main/data/tags.json) in list-kit. See "Choosing tags". |
 | `license` | with `repository` | SPDX identifier from the repository, such as `MIT` or `Apache-2.0`. `proprietary` is accepted only when `requiresOpenSource` is `false`. |
 | `platforms` | no | Any of `web`, `windows`, `macos`, `linux`, `android`, `ios`, `cli`, `self-hosted`. |
@@ -121,6 +122,18 @@ when the section mixes several fields, for example a database tool in a section 
 The check rejects a code that is not in `data/categories.json` and one that repeats the category of
 the section.
 
+`alsoIn` lists up to two more categories where the catalog shows the project besides the main one.
+Add one when somebody who browses that category would expect to find the project there: an MCP server
+for a database belongs among databases, a map app for drivers among cars and transport. One category
+is enough for most projects, and a tag covers the rest.
+
+- Do not repeat the main category.
+- Use the subcategory alone when one fits, `cat_analytics_clients` and not `cat_analytics` with it.
+  The catalog shows its projects in the parent category as well, so the check rejects the pair.
+- A project that is in more than one list has the same categories in all of them.
+- `alsoIn` replaces the additional categories that catalog editors chose. Without it their choice
+  stays, also after you remove the field.
+
 ### Missing tag or section
 
 If no tag in `data/tags.json` fits, open a pull request against
@@ -187,7 +200,8 @@ Every pull request runs the `Check` workflow. It reports problems as annotations
 files and in the run summary, each with the fix. It checks that:
 
 - the file name is a valid slug and the file is valid JSON with the fields above,
-- `section`, `catalogCategory` and every tag exist,
+- `section`, `catalogCategory`, every code in `alsoIn` and every tag exist,
+- the categories of an entry do not repeat and do not name a category together with its subcategory,
 - no other entry has the same `url` or `repository` (a trailing slash and letter case of the host
   do not make an address different),
 - the description follows the rules above,

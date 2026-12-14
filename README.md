@@ -136,6 +136,12 @@ list, a section can override it, and `catalogCategory` in an entry overrides bot
 category tree of the catalog: a new category is created there first and added here afterwards,
 because the catalog rejects an entry with a code it does not know.
 
+`alsoIn` in an entry names one or two more categories, for example `cat_development_databases` for an
+MCP server that works with a database. The check refuses the main category there and a category
+together with its subcategory, because the catalog shows the projects of a subcategory in its parent
+too. The code of a subcategory starts with the code of its parent. The payload carries `alsoIn` next
+to `category`. An entry without the field keeps the additional categories the catalog editors gave it.
+
 Tags come from [`data/tags.json`](data/tags.json). To add one, open a pull request that inserts
 `"code": "English name"` in alphabetical order. A new tag should fit at least two projects. There
 are no tags for platforms, licences, hosting or whole categories, because those are separate fields
