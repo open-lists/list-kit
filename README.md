@@ -29,8 +29,10 @@ catalog downloads them from `raw.githubusercontent.com` at the published commit 
 hashes. Neither field is part of the fingerprint, so the catalog compares them on their own. When it
 cannot use an icon or an image, it publishes the entry anyway, and the run shows a warning at the
 icon or the entry file. A missing icon never removes a logo from the catalog, while an image that is
-no longer listed disappears from the page. The catalog spends a limited time on downloads in one run;
-files it did not get to are reported as `deferred_to_next_run` and need another Publish run.
+no longer listed disappears from the page. The images of an entry are replaced together: when one of
+them cannot be used, the page keeps the previous ones. The catalog spends a limited time on downloads
+in one run; files it did not get to are reported as `deferred_to_next_run` and need another Publish
+run.
 
 Once a week the `Maintain` workflow requests every address and repository, refreshes `stats.json`
 and keeps one issue listing dead addresses and archived repositories. It never edits an entry.

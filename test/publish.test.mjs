@@ -229,8 +229,8 @@ test('images the catalog refused are a warning at the entry file and do not fail
   assert.equal(run.code, 0, run.stderr);
   const { entries } = JSON.parse(catalog.requests[1].body);
   assert.deepEqual(entries.filter((entry) => entry.images).map((entry) => [entry.slug, entry.images.length]), [['alpha-tool', 2], ['beta-service', 1]]);
-  assert.match(run.stdout, /^::warning file=entries\/beta-service\.json,line=1,title=images::The catalog did not accept all images: 1\.webp: hash_mismatch Fix: /m);
-  assert.match(run.stdout, /^### Entries whose images were not all accepted\n\n- `images\/beta-service\/`: 1\.webp: hash_mismatch$/m);
+  assert.match(run.stdout, /^::warning file=entries\/beta-service\.json,line=1,title=images::The catalog kept the previous images of the entry: 1\.webp: hash_mismatch Fix: /m);
+  assert.match(run.stdout, /^### Entries whose images were not updated\n\n- `images\/beta-service\/`: 1\.webp: hash_mismatch$/m);
 });
 
 test('mediaWarnings: results without iconError and imagesError, or with null, give none', () => {

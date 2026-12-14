@@ -225,6 +225,18 @@ test('image-file: a file without a record, a record without a file, a record lis
   assert.ok(problems[2].line > 1);
 });
 
+test('image-file: two files of one entry with the same content, which the catalog would show once', (t) => {
+  const dir = copyOfFixture(t, (path) => {
+    cpSync(join(path, 'images', 'beta-service', '1.webp'), join(path, 'images', 'beta-service', '2.webp'));
+    editEntry(path, 'beta-service', (data) => data.images.push({ file: '2.webp', alt: 'The same chart under another name' }));
+    cpSync(join(path, 'images', 'beta-service', '1.webp'), join(path, 'images', 'alpha-tool', '3.webp'));
+    editEntry(path, 'alpha-tool', (data) => data.images.push({ file: '3.webp', alt: 'Chart shared with another entry' }));
+  });
+  const { problems } = validate(dir);
+  assert.deepEqual(problems.map((problem) => [problem.file, problem.rule]), [['images/beta-service/2.webp', 'image-file']]);
+  assert.match(problems[0].message, /same content as images\/beta-service\/1\.webp/);
+});
+
 test('image-entry: a folder without an entry', (t) => {
   const dir = copyOfFixture(t, (path) => rmSync(join(path, 'entries', 'beta-service.json')));
   assert.deepEqual(located(dir), [['images/beta-service/1.webp', 'image-entry']]);
@@ -243,7 +255,8 @@ test('schema: "images" holds 1 to 6 records with a file name and a text of 10 to
 });
 
 test('image-alt: one line of plain text', (t) => {
-  for (const alt of ['Chart of\npage views', ' Chart of page views', 'Chart from https://example.org/', 'Chart of page views \u{1F4C8}']) {
+  for (const alt of ['Chart of\npage views', ' Chart of page views', 'Chart from https://example.org/', 'Chart of page views \u{1F4C8}',
+    'Chart of\u200B page views', 'Chart of\u0085page views', 'Chart of \u202Epage views']) {
     const dir = copyOfFixture(t, (path) => editEntry(path, 'beta-service', (data) => { data.images[0].alt = alt; }));
     assert.deepEqual(located(dir), [['entries/beta-service.json', 'image-alt']], alt);
   }
