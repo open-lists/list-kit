@@ -72,7 +72,17 @@
       "format": "uri",
       "pattern": "^https://",
       "maxLength": 300,
-      "description": "Remote MCP endpoint. Only for kind mcp_server with a hosted server."
+      "description": "Address of a hosted MCP server. Only for kind mcp_server."
+    },
+    "mcpPackage": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(npx|bunx|uvx|dnx|pipx run|docker run|go run)( [A-Za-z0-9@/._:=+-]+)+$",
+      "description": "Command from the project's README that starts the MCP server locally, without environment variables and placeholders. Only for kind mcp_server."
+    },
+    "mcpRelation": {
+      "enum": ["official", "community"],
+      "description": "Who publishes the MCP server: the maker of the product it gives access to, or somebody else. Only for kind mcp_server."
     }
   },
   "dependentRequired": {

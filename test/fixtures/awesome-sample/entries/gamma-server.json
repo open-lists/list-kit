@@ -7,9 +7,9 @@
   "section": "services",
   "tags": [
     "database",
-    "mcp",
     "postgresql"
   ],
   "license": "GPL-3.0-or-later",
-  "mcpEndpoint": "https://gamma.example.net/mcp"
+  "mcpEndpoint": "https://gamma.example.net/mcp",
+  "mcpRelation": "community"
 }

@@ -116,7 +116,7 @@ test('schema: description length is 30 to 200 characters', () => {
 });
 
 test('schema: kind, platforms and unknown fields', () => {
-  assert.deepEqual(entryRules({ kind: 'mcp_server' }), []);
+  assert.deepEqual(entryRules({ kind: 'service' }), []);
   assert.deepEqual(entryRules({ kind: 'app' }), ['schema']);
   assert.deepEqual(entryRules({ platforms: ['web', 'self-hosted'] }), []);
   assert.deepEqual(entryRules({ platforms: ['amiga'] }), ['schema']);
@@ -268,10 +268,36 @@ test('open-source: a list without the rule accepts no repository and a proprieta
   assert.deepEqual(entryRules({ license: 'proprietary' }), []);
 });
 
-test('mcp-endpoint: allowed only for kind mcp_server', () => {
+test('mcp-server: the kind needs an address or a command, and the relation', () => {
+  const kind = 'mcp_server';
   const mcpEndpoint = 'https://alpha.example.org/mcp';
-  assert.deepEqual(entryRules({ kind: 'mcp_server', mcpEndpoint }), []);
-  assert.deepEqual(entryRules({ kind: 'service', mcpEndpoint }), ['mcp-endpoint']);
+  const mcpPackage = 'npx @example/alpha-mcp@latest';
+  for (const way of [{ mcpEndpoint }, { mcpPackage }, { mcpEndpoint, mcpPackage }]) {
+    assert.deepEqual(entryRules({ kind, mcpRelation: 'official', ...way }), []);
+    assert.deepEqual(entryRules({ kind, ...way }), ['mcp-server']);
+  }
+  assert.deepEqual(entryRules({ kind, mcpRelation: 'community' }), ['mcp-server']);
+  assert.deepEqual(entryRules({ kind, mcpPackage, mcpRelation: 'partner' }), ['schema']);
+});
+
+test('mcp-server: its fields belong to no other kind, and the tag mcp only to other kinds', () => {
+  for (const field of [{ mcpEndpoint: 'https://alpha.example.org/mcp' }, { mcpPackage: 'uvx alpha' }, { mcpRelation: 'official' }]) {
+    assert.deepEqual(entryRules({ kind: 'service', ...field }), ['mcp-server'], Object.keys(field)[0]);
+  }
+  const rules = (kind, fields = {}) => validateList(makeList({ alpha: { ...ENTRY, kind, tags: ['mcp', 'php'], ...fields } }),
+    { tags: { ...TAGS, mcp: 'MCP' }, categories: CATEGORIES }).problems.map((problem) => problem.rule);
+  assert.deepEqual(rules('software'), []);
+  assert.deepEqual(rules('mcp_server', { mcpPackage: 'uvx alpha', mcpRelation: 'community' }), ['mcp-server']);
+});
+
+test('schema: mcpPackage is one launcher with plain arguments', () => {
+  const rules = (mcpPackage) => entryRules({ kind: 'mcp_server', mcpRelation: 'community', mcpPackage });
+  for (const command of ['npx -p @example/mcp example-mcp', 'uvx --from alpha-mcp alpha-mcp-server', 'docker run -i --rm ghcr.io/example-org/alpha-mcp:1.2']) {
+    assert.deepEqual(rules(command), [], command);
+  }
+  for (const command of ['alpha-mcp', 'npx', 'npx alpha; rm x', 'npx alpha && other', 'docker run -e TOKEN=<token> alpha', 'curl https://example.org/install.sh']) {
+    assert.deepEqual(rules(command), ['schema'], command);
+  }
 });
 
 test('repository-form: no .git suffix', () => {

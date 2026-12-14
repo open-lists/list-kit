@@ -45,13 +45,15 @@ changes those files and nothing else.
 | `url` | yes | `https://` address of the project's own website. Use the repository address only when the project has no website. |
 | `repository` | when `requiresOpenSource` is `true` | Public repository on `github.com`, `gitlab.com` or `codeberg.org`, in the form `https://github.com/owner/name` without a trailing slash or `.git`. |
 | `description` | yes | One English sentence, 30 to 200 characters, ending with a period. It says what the project does. |
-| `kind` | yes | `software`, `website`, `service` or `mcp_server`. |
+| `kind` | yes | `software`, `website`, `service` or `mcp_server`. See "Choosing the kind". |
 | `section` | yes | An `id` from `sections` in `list.json`. |
 | `catalogCategory` | no | Code from [`data/categories.json`](https://github.com/open-lists/list-kit/blob/main/data/categories.json) in list-kit, when the project does not fit the category of its section. See "Choosing the category". |
 | `tags` | yes | 2 to 6 codes from [`data/tags.json`](https://github.com/open-lists/list-kit/blob/main/data/tags.json) in list-kit. See "Choosing tags". |
 | `license` | with `repository` | SPDX identifier from the repository, such as `MIT` or `Apache-2.0`. `proprietary` is accepted only when `requiresOpenSource` is `false`. |
 | `platforms` | no | Any of `web`, `windows`, `macos`, `linux`, `android`, `ios`, `cli`, `self-hosted`. |
-| `mcpEndpoint` | no | `https://` address of a hosted MCP server. Only with `"kind": "mcp_server"`. |
+| `mcpEndpoint` | one of the two with `mcp_server` | `https://` address of a hosted MCP server. |
+| `mcpPackage` | one of the two with `mcp_server` | Command that starts the MCP server locally, such as `npx @playwright/mcp@latest`. See "MCP servers". |
+| `mcpRelation` | with `mcp_server` | `official` or `community`. See "MCP servers". |
 
 No other fields are allowed. The file is UTF-8 without a byte order mark.
 
@@ -67,6 +69,26 @@ The check rejects these words: modern, fast, powerful, seamless, robust, blazing
 amazing, revolutionary, cutting-edge, next-generation, easy-to-use, simple yet. It also rejects
 emoji, links and line breaks.
 
+### Choosing the kind
+
+| Kind | Use it for |
+|---|---|
+| `software` | A program, library or extension that people install on their device or their own server, also when the maker offers a hosted version. |
+| `service` | An application that only its operator runs and people use over the internet, usually with an account. |
+| `website` | A site people visit for its content, such as a magazine, a blog, a community or a public database. |
+| `mcp_server` | An MCP server. A program that has one built in stays `software` and gets the tag `mcp`. |
+
+### MCP servers
+
+- `mcpEndpoint` is the address of the hosted server, `mcpPackage` the command that starts it locally.
+  At least one is required; give both when the project documents both.
+- Copy `mcpPackage` from the project's README. It starts with `npx`, `bunx`, `uvx`, `dnx`,
+  `pipx run`, `docker run` or `go run`. Leave out `-y`, environment variables, tokens and
+  placeholders. For a collection of servers, use the one its README lists first.
+- `mcpRelation` is `official` when the server is published by the maker of the product or service it
+  gives access to, and `community` otherwise. Check the owner of the repository; a name or a logo is
+  not enough.
+
 ### Choosing tags
 
 Tags say what the project is, whom it is for and which technology its users work with. They are
@@ -78,8 +100,9 @@ the filter of the catalog, so a tag helps only when every project it fits carrie
   for self-hosting or for a whole catalog category.
 - The language a project is written in is a tag only when its users meet it, as with a library
   or an SDK.
-- `mcp` marks an MCP server and a program with a built-in one. `czech` and `slovak` say that the
-  author or the company comes from Czechia or Slovakia.
+- `mcp` marks a program with a built-in MCP server. An MCP server itself does not have it, because
+  its `kind` says the same.
+- `czech` and `slovak` say that the author or the company comes from Czechia or Slovakia.
 - A project that is in more than one list has the same tags in all of them.
 
 ### Choosing the category
@@ -127,6 +150,7 @@ files and in the run summary, each with the fix. It checks that:
 - no other entry has the same `url` or `repository` (a trailing slash and letter case of the host
   do not make an address different),
 - the description follows the rules above,
+- an MCP server has an address or a start command and its relation, and no other kind has them,
 - when the list has `requiresOpenSource`, `repository` is present and `license` is not
   `proprietary`,
 - `url` answers, the GitHub repository exists, is not archived, has not moved, and its licence

@@ -96,7 +96,7 @@ test('payload lists every entry by slug with the category of its section', () =>
 
 test('payload tags are the used codes only, sorted, with their names', () => {
   const { tags } = payload();
-  assert.deepEqual(Object.keys(tags), ['calendar', 'cookieless', 'czech', 'database', 'json', 'localization', 'mcp',
+  assert.deepEqual(Object.keys(tags), ['calendar', 'cookieless', 'czech', 'database', 'json', 'localization',
     'open-data', 'php', 'postgresql', 'privacy', 'slovak']);
   assert.equal(tags.postgresql, 'PostgreSQL');
 });

@@ -127,6 +127,11 @@ Tags come from [`data/tags.json`](data/tags.json). To add one, open a pull reque
 are no tags for platforms, licences, hosting or whole categories, because those are separate fields
 and filters in the catalog; a test compares the tag names with the category names.
 
+An MCP server has `"kind": "mcp_server"` and says how to connect to it: `mcpEndpoint` is the address
+of a hosted server, `mcpPackage` the command that starts it locally, and an entry can have both.
+`mcpRelation` says whether the maker of the product publishes the server. The catalog has no other
+way to learn it and refuses an MCP server without these fields.
+
 ## Files of this repository
 
 | Path | Purpose |
