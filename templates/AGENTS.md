@@ -1,7 +1,8 @@
 # Adding or editing an entry
 
 This file is for people and coding agents who want to add a project to this list or correct one.
-One project is one JSON file in `entries/`. A pull request changes those files and nothing else.
+One project is one JSON file in `entries/`, with an optional icon in `icons/`. A pull request
+changes those files and nothing else.
 
 ## Before you start
 
@@ -18,8 +19,9 @@ One project is one JSON file in `entries/`. A pull request changes those files a
 2. Create `entries/<slug>.json`. The slug is the project name in lowercase letters, digits and
    single hyphens, at most 60 characters: `entries/tracy.json`.
 3. Fill in the fields described below.
-4. Run the check on your machine (see "Run the check locally") and fix what it reports.
-5. Open a pull request and fill in its template, including your relation to the project.
+4. If the project has an icon, add it as `icons/<slug>.png` (see "The icon").
+5. Run the check on your machine (see "Run the check locally") and fix what it reports.
+6. Open a pull request and fill in its template, including your relation to the project.
 
 ## The entry file
 
@@ -71,6 +73,26 @@ If no tag in `data/tags.json` fits, open a pull request against
 tag here in the meantime. If no section fits, open an issue in this repository; sections are
 changed by the maintainers.
 
+## The icon
+
+The icon of `entries/tracy.json` is `icons/tracy.png`: the same slug, with the extension `.png`.
+It is optional, and the JSON file does not mention it. The catalog shows it as the logo on the
+project's page.
+
+| Property | Rule |
+|---|---|
+| Format | PNG, not animated. Convert an SVG, ICO, JPEG or WebP file; renaming it is not enough. |
+| Shape | Square, 128 to 512 px on each side. |
+| File size | At most 102400 bytes. |
+| Source | The official icon of the project, from its own website or repository. |
+
+- Export the icon from the largest original or the SVG you find there. Do not enlarge a small one.
+- Center a logo that is not square on a transparent square. Do not stretch or crop it.
+- Do not draw an icon yourself and do not use a generic symbol. A project without an icon of its
+  own gets no file.
+
+Icons belong to their projects. The CC0 licence of this list does not apply to them.
+
 ## What the check enforces
 
 Every pull request runs the `Check` workflow. It reports problems as annotations on the changed
@@ -84,15 +106,18 @@ files and in the run summary, each with the fix. It checks that:
 - when the list has `requiresOpenSource`, `repository` is present and `license` is not
   `proprietary`,
 - `url` answers, the GitHub repository exists, is not archived, has not moved, and its licence
-  matches `license`.
+  matches `license`,
+- an icon follows the rules for format, shape and file size above and has an entry with the same
+  slug, and `icons/` holds no other files.
 
 A site that refuses automated requests (401, 403, 429) and a licence that GitHub does not
 recognise produce a warning, not a failure. A maintainer checks those by hand.
 
 ## What a pull request must not change
 
-A pull request from outside the organization may add or edit only `entries/<slug>.json`, at most
-3 entries at a time. The check fails when it touches anything else:
+A pull request from outside the organization may add or edit only `entries/<slug>.json` and
+`icons/<slug>.png`, for at most 3 entries at a time. An entry and its icon count as one. The check
+fails when the pull request touches anything else:
 
 - `README.md`, `catalog.lock.json` and `stats.json` are written by a bot,
 - `list.json`, `.github/`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and `LICENSE` are changed
@@ -131,12 +156,14 @@ Exit code 0 means the check passed. Set `GITHUB_TOKEN` if the GitHub API reports
 ## After the merge
 
 A maintainer merges the pull request. The `Publish` workflow then sends the list to the
-[NKS Hub catalog](https://katalog.nks-hub.cz), where the entry gets its own page. Catalog editors
-add the Czech and Slovak text and a logo there. The bot writes `catalog.lock.json` and regenerates
-`README.md`, where the project name links to the catalog page. Do not edit `README.md` by hand;
-the next run overwrites it.
+[NKS Hub catalog](https://katalog.nks-hub.cz), where the entry gets its own page with the icon as
+its logo. Catalog editors add the Czech and Slovak text there. The bot writes `catalog.lock.json`
+and regenerates `README.md`, where the project name links to the catalog page. Do not edit
+`README.md` by hand; the next run overwrites it.
 
-Editing the entry file later updates the catalog page. Deleting the file hides the page in the
-catalog.
+Editing the entry file or replacing the icon later updates the catalog page. Deleting the entry
+file hides the page in the catalog; delete its icon in the same pull request. Deleting only the
+icon does not remove the logo from the catalog.
 
-By contributing you agree that your entry is released under [CC0 1.0](LICENSE).
+By contributing you agree that your entry is released under [CC0 1.0](LICENSE). This does not
+include the icon, which stays the property of its project.

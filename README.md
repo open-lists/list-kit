@@ -10,7 +10,8 @@ the [NKS Hub catalog](https://katalog.nks-hub.cz) and generate each list's READM
 
 ## How a list works
 
-1. A contributor opens a pull request that adds or edits `entries/<slug>.json`, one file per project.
+1. A contributor opens a pull request that adds or edits `entries/<slug>.json`, one file per
+   project, and optionally the project's icon `icons/<slug>.png`.
 2. The `Check` workflow validates the changed files and reports problems as annotations with the fix.
 3. A maintainer merges the pull request.
 4. The `Publish` workflow sends every entry of the list to the catalog. The catalog creates, updates
@@ -21,6 +22,11 @@ the [NKS Hub catalog](https://katalog.nks-hub.cz) and generate each list's READM
 The request always carries the whole list with a SHA-256 fingerprint per entry, so a repeated or
 missed run does no harm: the catalog compares fingerprints and changes only what differs. An entry
 that the catalog rejected is left out of the README until a later run succeeds.
+
+An entry with an icon also carries the SHA-256 of the file. The request does not contain the image:
+the catalog downloads it from `raw.githubusercontent.com` at the published commit and compares the
+hash. When it cannot use an icon, it publishes the entry anyway, and the run shows a warning at the
+icon file. A missing icon never removes a logo from the catalog.
 
 Once a week the `Maintain` workflow requests every address and repository, refreshes `stats.json`
 and keeps one issue listing dead addresses and archived repositories. It never edits an entry.
@@ -70,10 +76,11 @@ node bin/maintain.mjs ../awesome-sample --report findings.md
 `validate.mjs` exits with 0 when it finds no errors, 1 when it finds some and 2 when it could not
 run. With `--network`, an address counts as dead on 404, 410, a DNS or TLS failure, or a 5xx or
 timeout that repeats after one retry. A 401, 403 or 429 and a licence that GitHub does not
-recognise are warnings for the maintainer and do not fail the check. With `--changed <file>` it checks only the listed paths, and `--outside-contributor` adds the
-limits for pull requests from outside the organization: at most 3 entries, and no file other than
-`entries/*.json`. Inside GitHub Actions the problems are printed as `::error` annotations and
-appended to the run summary.
+recognise are warnings for the maintainer and do not fail the check. With `--changed <file>` it
+checks only the listed paths, and `--outside-contributor` adds the limits for pull requests from
+outside the organization: at most 3 entries, where an entry and its icon count as one, and no file
+other than `entries/*.json` and `icons/*.png`. Inside GitHub Actions the problems are printed as
+`::error` annotations and appended to the run summary.
 
 `publish.mjs` runs the whole publish step: validation, request, lock and README. To try it against
 a test catalog, pass a token yourself:
@@ -97,10 +104,16 @@ CATALOG_URL=https://catalog.example.test CATALOG_TOKEN=<token> \
 |---|---|---|
 | `list.json` | maintainers | Title, tagline, scope, sections, `requiresOpenSource`, catalog category. Schema: [`schema/list.schema.json`](schema/list.schema.json). |
 | `entries/<slug>.json` | contributors | One project. Schema: [`schema/entry.schema.json`](schema/entry.schema.json); the rules are explained in [`templates/AGENTS.md`](templates/AGENTS.md). |
+| `icons/<slug>.png` | contributors | Official icon of the project, optional. See the rules below. |
 | `catalog.lock.json` | bot | `slug` to `{ id, url }` of the entry's page in the catalog. |
 | `stats.json` | bot | `slug` to `{ stars, archived }` for GitHub repositories. |
 | `README.md` | bot | Generated from the four files above. Only entries present in the lock are listed. |
 | `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `LICENSE`, `.github/` | maintainers | Copied from [`templates/`](templates). |
+
+An icon is a still PNG, square, 128 to 512 px on each side and at most 102400 bytes. The check reads
+the file header and walks its chunks up to `IEND`; it does not decode the image. It also fails on an
+icon without an entry of the same slug and on any other file in `icons/`. Icons belong to their
+projects and are not covered by the CC0 licence of the lists.
 
 Tags come from [`data/tags.json`](data/tags.json). To add one, open a pull request that inserts
 `"code": "English name"` in alphabetical order.
@@ -125,6 +138,9 @@ Tags come from [`data/tags.json`](data/tags.json). To add one, open a pull reque
 - `check.yml` runs on `pull_request`, never on `pull_request_target`, with `contents: read`. The
   pull request is checked out as data; the scripts come from a separate clone of this repository
   outside the workspace.
+- The check reads only regular files. A symbolic link in `entries/` or `icons/` is an error and is
+  not followed, at most 102400 bytes of an icon are read, and changed paths are passed on
+  NUL-separated, so a line break in a file name cannot hide a path.
 - `publish.yml` runs only for `refs/heads/main` and one run at a time per repository. It asks
   GitHub for an OIDC token whose audience is the catalog address. The catalog accepts the token
   only when the `repository_owner_id` claim is the organization and `job_workflow_ref` starts with
@@ -135,7 +151,7 @@ Tags come from [`data/tags.json`](data/tags.json). To add one, open a pull reque
   older run. Start the Publish workflow again instead of re-running an old run.
 - The bot's commit touches `catalog.lock.json`, `README.md` and `stats.json` only. A push made with
   `GITHUB_TOKEN` does not start another run, and the calling workflow also filters on
-  `entries/**` and `list.json`.
+  `entries/**`, `icons/**` and `list.json`.
 - `actions/checkout` is the only third-party action and is pinned to a commit SHA.
 
 A pull request can edit the calling workflow of its own list, and GitHub then runs the edited
@@ -148,9 +164,9 @@ organization ruleset.
 node --test
 ```
 
-The tests cover every validation rule with a passing and a failing case, the fingerprint of the
-request body, a README snapshot, and `publish.mjs` against a local HTTP server that plays the
-catalog and the OIDC provider.
+The tests cover every validation rule with a passing and a failing case, damaged and oversized
+icons, the fingerprint of the request body, a README snapshot, and `publish.mjs` against a local
+HTTP server that plays the catalog and the OIDC provider.
 
 ## Contributing
 
@@ -163,4 +179,5 @@ catalog and the OIDC provider.
 ## License
 
 The code is released under the [MIT License](LICENSE). The data of the lists is released under
-CC0 1.0; its text is in [`templates/LICENSE`](templates/LICENSE).
+CC0 1.0; its text is in [`templates/LICENSE`](templates/LICENSE). The icons in the lists belong to
+their projects and neither licence applies to them.
