@@ -280,13 +280,17 @@ test('mcp-server: the kind needs an address or a command, and the relation', () 
   assert.deepEqual(entryRules({ kind, mcpPackage, mcpRelation: 'partner' }), ['schema']);
 });
 
-test('mcp-server: its fields belong to no other kind, and the tag mcp only to other kinds', () => {
+test('mcp-server: another kind names its own server and has the tag mcp, a server does not', () => {
   for (const field of [{ mcpEndpoint: 'https://alpha.example.org/mcp' }, { mcpPackage: 'uvx alpha' }, { mcpRelation: 'official' }]) {
     assert.deepEqual(entryRules({ kind: 'service', ...field }), ['mcp-server'], Object.keys(field)[0]);
   }
   const rules = (kind, fields = {}) => validateList(makeList({ alpha: { ...ENTRY, kind, tags: ['mcp', 'php'], ...fields } }),
     { tags: { ...TAGS, mcp: 'MCP' }, categories: CATEGORIES }).problems.map((problem) => problem.rule);
-  assert.deepEqual(rules('software'), []);
+  for (const kind of ['software', 'service', 'website']) {
+    assert.deepEqual(rules(kind), [], `${kind} with a server whose address every user sets up`);
+    assert.deepEqual(rules(kind, { mcpEndpoint: 'https://alpha.example.org/mcp', mcpPackage: 'uvx alpha' }), [], kind);
+    assert.deepEqual(rules(kind, { mcpPackage: 'uvx alpha', mcpRelation: 'official' }), ['mcp-server'], kind);
+  }
   assert.deepEqual(rules('mcp_server', { mcpPackage: 'uvx alpha', mcpRelation: 'community' }), ['mcp-server']);
 });
 

@@ -51,9 +51,9 @@ changes those files and nothing else.
 | `tags` | yes | 2 to 6 codes from [`data/tags.json`](https://github.com/open-lists/list-kit/blob/main/data/tags.json) in list-kit. See "Choosing tags". |
 | `license` | with `repository` | SPDX identifier from the repository, such as `MIT` or `Apache-2.0`. `proprietary` is accepted only when `requiresOpenSource` is `false`. |
 | `platforms` | no | Any of `web`, `windows`, `macos`, `linux`, `android`, `ios`, `cli`, `self-hosted`. |
-| `mcpEndpoint` | one of the two with `mcp_server` | `https://` address of a hosted MCP server. |
-| `mcpPackage` | one of the two with `mcp_server` | Command that starts the MCP server locally, such as `npx @playwright/mcp@latest`. See "MCP servers". |
-| `mcpRelation` | with `mcp_server` | `official` or `community`. See "MCP servers". |
+| `mcpEndpoint` | one of the two with `mcp_server` | `https://` address of a hosted MCP server. Any other kind can have it too. See "MCP servers". |
+| `mcpPackage` | one of the two with `mcp_server` | Command that starts the MCP server locally, such as `npx @playwright/mcp@latest`. Any other kind can have it too. See "MCP servers". |
+| `mcpRelation` | with `mcp_server` only | `official` or `community`. See "MCP servers". |
 
 No other fields are allowed. The file is UTF-8 without a byte order mark.
 
@@ -76,7 +76,7 @@ emoji, links and line breaks.
 | `software` | A program, library or extension that people install on their device or their own server, also when the maker offers a hosted version. |
 | `service` | An application that only its operator runs and people use over the internet, usually with an account. |
 | `website` | A site people visit for its content, such as a magazine, a blog, a community or a public database. |
-| `mcp_server` | An MCP server. A program that has one built in stays `software` and gets the tag `mcp`. |
+| `mcp_server` | An MCP server that is a project of its own. A program, service or website that has one keeps its kind and gets the tag `mcp`. |
 
 ### MCP servers
 
@@ -88,6 +88,12 @@ emoji, links and line breaks.
 - `mcpRelation` is `official` when the server is published by the maker of the product or service it
   gives access to, and `community` otherwise. Check the owner of the repository; a name or a logo is
   not enough.
+- A program, service or website whose maker runs an MCP server for it has the tag `mcp` and keeps its
+  `kind`. Add `mcpEndpoint` or `mcpPackage` when the maker documents one address or command for all
+  users of the service or of the hosted version of the program. Leave both out when every user has
+  their own address, as with a server built into a desktop program. There is no `mcpRelation`,
+  because the server is always the maker's.
+- Take the address from the project's own documentation, not from a directory of MCP servers.
 
 ### Choosing tags
 
@@ -100,8 +106,8 @@ the filter of the catalog, so a tag helps only when every project it fits carrie
   for self-hosting or for a whole catalog category.
 - The language a project is written in is a tag only when its users meet it, as with a library
   or an SDK.
-- `mcp` marks a program with a built-in MCP server. An MCP server itself does not have it, because
-  its `kind` says the same.
+- `mcp` marks a program, service or website with an MCP server of its own. An MCP server itself does
+  not have it, because its `kind` says the same.
 - `czech` and `slovak` say that the author or the company comes from Czechia or Slovakia.
 - A project that is in more than one list has the same tags in all of them.
 
@@ -150,7 +156,8 @@ files and in the run summary, each with the fix. It checks that:
 - no other entry has the same `url` or `repository` (a trailing slash and letter case of the host
   do not make an address different),
 - the description follows the rules above,
-- an MCP server has an address or a start command and its relation, and no other kind has them,
+- an MCP server has an address or a start command and its relation, and an entry of another kind with
+  an address or a start command has the tag `mcp` and no relation,
 - when the list has `requiresOpenSource`, `repository` is present and `license` is not
   `proprietary`,
 - `url` answers, the GitHub repository exists, is not archived, has not moved, and its licence

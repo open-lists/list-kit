@@ -132,6 +132,10 @@ of a hosted server, `mcpPackage` the command that starts it locally, and an entr
 `mcpRelation` says whether the maker of the product publishes the server. The catalog has no other
 way to learn it and refuses an MCP server without these fields.
 
+A service, program or website whose maker runs an MCP server for it keeps its kind. It has the tag
+`mcp` and can have `mcpEndpoint` or `mcpPackage`, without `mcpRelation`. The catalog then shows the
+connection on the project's page and finds the project by its MCP filter.
+
 ## Files of this repository
 
 | Path | Purpose |
