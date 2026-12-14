@@ -1,9 +1,4 @@
 {
-  "cat_ai": "AI and MCP servers",
-  "cat_ai_mcp_data": "MCP for databases and cloud",
-  "cat_ai_mcp_development": "MCP for development and the web",
-  "cat_ai_mcp_monitoring": "MCP for analytics and monitoring",
-  "cat_ai_mcp_work": "MCP for documents and work",
   "cat_analytics": "Analytics",
   "cat_analytics_clients": "Analytics clients and SDKs",
   "cat_civic": "Public administration and civic projects",
@@ -16,6 +11,7 @@
   "cat_development_delivery": "Git, packages and deployment",
   "cat_development_frameworks": "Frameworks and libraries",
   "cat_development_local": "Local development environments",
+  "cat_development_mcp": "AI and MCP servers",
   "cat_development_quality": "Code quality",
   "cat_development_testing": "Testing and debugging",
   "cat_family": "Family and leisure",
