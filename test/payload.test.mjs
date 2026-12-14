@@ -87,6 +87,22 @@ test('an icon does not move the fingerprint of its entry', () => {
   assert.equal(bare.sha256, payload().entries[0].sha256);
 });
 
+test('the long description travels as body and moves the fingerprint', () => {
+  const [alpha, beta, ...others] = payload().entries;
+  assert.match(beta.body, /^Beta Service keeps copies[^]+beta init --token TOKEN\n```$/);
+  // Reference value computed outside Node like the one above, with "body" next to "category" and "data".
+  assert.equal(beta.sha256, 'a804e165d97995a93c030c4d2554b08087f7f1a3280ede1e952b32f499df033f');
+  for (const entry of [alpha, ...others]) assert.equal('body' in entry, false, entry.slug);
+
+  const list = loadValidList(FIXTURE);
+  const build = () => buildPayload(list, { tags: readTags(), ...SOURCE }).entries[1];
+  const text = list.descriptions[0].bytes.toString('utf8');
+  list.descriptions[0].bytes = Buffer.from(`\r\n${text.replaceAll('\n', '\r\n')}\r\n`);
+  assert.deepEqual(build(), beta, 'line ends and empty lines around the text do not matter');
+  list.descriptions[0].bytes = Buffer.from(text.replace('copies', 'backups'));
+  assert.notEqual(build().sha256, beta.sha256);
+});
+
 test('images keep the order of the entry file and carry the hash of each file and its text', () => {
   const [alpha, beta, ...others] = payload().entries;
   // Reference values from sha256sum.

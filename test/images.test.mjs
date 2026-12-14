@@ -238,7 +238,10 @@ test('image-file: two files of one entry with the same content, which the catalo
 });
 
 test('image-entry: a folder without an entry', (t) => {
-  const dir = copyOfFixture(t, (path) => rmSync(join(path, 'entries', 'beta-service.json')));
+  const dir = copyOfFixture(t, (path) => {
+    rmSync(join(path, 'entries', 'beta-service.json'));
+    rmSync(join(path, 'descriptions', 'beta-service.md'));
+  });
   assert.deepEqual(located(dir), [['images/beta-service/1.webp', 'image-entry']]);
 });
 

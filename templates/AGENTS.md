@@ -1,8 +1,9 @@
 # Adding or editing an entry
 
 This file is for people and coding agents who want to add a project to this list or correct one.
-One project is one JSON file in `entries/`, with an optional icon in `icons/` and optional images
-in `images/`. A pull request changes those files and nothing else.
+One project is one JSON file in `entries/`, with an optional long description in `descriptions/`, an
+optional icon in `icons/` and optional images in `images/`. A pull request changes those files and
+nothing else.
 
 ## Before you start
 
@@ -20,9 +21,11 @@ in `images/`. A pull request changes those files and nothing else.
    single hyphens, at most 60 characters: `entries/tracy.json`.
 3. Fill in the fields described below.
 4. If the project has an icon, add it as `icons/<slug>.png` (see "The icon").
-5. If the project is yours, you can add screenshots to `images/<slug>/` (see "Images").
-6. Run the check on your machine (see "Run the check locally") and fix what it reports.
-7. Open a pull request and fill in its template, including your relation to the project.
+5. If you know the project well, you can describe it in `descriptions/<slug>.md` (see "The long
+   description").
+6. If the project is yours, you can add screenshots to `images/<slug>/` (see "Images").
+7. Run the check on your machine (see "Run the check locally") and fix what it reports.
+8. Open a pull request and fill in its template, including your relation to the project.
 
 ## The entry file
 
@@ -161,6 +164,30 @@ project's page.
 
 Icons belong to their projects. The CC0 licence of this list does not apply to them.
 
+## The long description
+
+`description` in the entry file is one sentence for lists and search results. A longer text for the
+project's page in the catalog goes to `descriptions/<slug>.md`, for example `descriptions/tracy.md`.
+It is optional, and the JSON file does not mention it.
+
+| Property | Rule |
+|---|---|
+| Language | English. |
+| Length | 200 to 6000 characters. |
+| Encoding | UTF-8 without a byte order mark, no invisible characters. |
+| Headings | `##`, and `###` under them. The page has a title already, so no `#`. |
+| Also allowed | Paragraphs, lists, quotes, inline code, code blocks, bold and italic text. |
+| Links | Full `https://` addresses only. |
+| Not allowed | HTML, images and tables. A word in angle brackets counts as HTML, also in code: write `TOKEN`, not `<token>`. |
+
+- Say what the project is and for whom, what it does, what it needs and where it runs, what it costs
+  or which licence it has, and where to start. 600 to 2000 characters are usually enough.
+- Take every fact from the project's website, documentation or release notes. State limits too, such
+  as a missing platform. Give a price or another number that changes with its date.
+- Write your own text. Do not copy the README or the website, and leave out promotional words.
+- Do not repeat the sentence from `description` and do not put personal data in the text.
+- A project that is in more than one list has the same text in all of them.
+
 ## Images
 
 An entry can show what the project looks like. The files are in `images/<slug>/`, and `images` in
@@ -211,6 +238,8 @@ files and in the run summary, each with the fix. It checks that:
   `proprietary`,
 - `url` answers, the GitHub repository exists, is not archived, has not moved, and its licence
   matches `license`,
+- a long description follows the rules for length, headings, links and markup above and has an entry
+  with the same slug, and `descriptions/` holds no other files,
 - an icon follows the rules for format, shape and file size above and has an entry with the same
   slug, and `icons/` holds no other files,
 - images follow the rules above, and the files in `images/<slug>/` are exactly those that `images` in
@@ -222,8 +251,9 @@ recognise produce a warning, not a failure. A maintainer checks those by hand.
 ## What a pull request must not change
 
 A pull request from outside the organization may add or edit only `entries/<slug>.json`,
-`icons/<slug>.png` and files in `images/<slug>/`, for at most 3 entries at a time. An entry, its
-icon and its images count as one. The check fails when the pull request touches anything else:
+`descriptions/<slug>.md`, `icons/<slug>.png` and files in `images/<slug>/`, for at most 3 entries at
+a time. All files of an entry count as one. The check fails when the pull request touches anything
+else:
 
 - `README.md`, `catalog.lock.json` and `stats.json` are written by a bot,
 - `list.json`, `.github/`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and `LICENSE` are changed
@@ -262,15 +292,17 @@ Exit code 0 means the check passed. Set `GITHUB_TOKEN` if the GitHub API reports
 ## After the merge
 
 A maintainer merges the pull request. The `Publish` workflow then sends the list to the
-[NKS Hub catalog](https://katalog.nks-hub.cz), where the entry gets its own page with the icon as
-its logo and with its images. Catalog editors add the Czech and Slovak text there. The bot writes
-`catalog.lock.json` and regenerates `README.md`, where the project name links to the catalog page.
-Do not edit `README.md` by hand; the next run overwrites it. Images are shown in the catalog only.
+[NKS Hub catalog](https://katalog.nks-hub.cz), where the entry gets its own page with the long
+description, the icon as its logo and the images. Catalog editors add the Czech and Slovak text
+there. The bot writes `catalog.lock.json` and regenerates `README.md`, where the project name links
+to the catalog page. Do not edit `README.md` by hand; the next run overwrites it. Long
+descriptions and images are shown in the catalog only.
 
-Editing the entry file or replacing its icon or images later updates the catalog page. Deleting the
-entry file hides the page in the catalog; delete its icon and images in the same pull request.
-Deleting only the icon does not remove the logo from the catalog. An image removed from the entry is
-removed from the page as well.
+Editing the entry file or replacing its description, icon or images later updates the catalog page.
+Deleting the entry file hides the page in the catalog; delete its other files in the same pull
+request. Deleting only the description or the icon does not remove the text or the logo from the
+catalog. An image removed from the entry is removed from the page as well.
 
-By contributing you agree that your entry is released under [CC0 1.0](LICENSE). This does not
-include the icon and the images, which stay the property of their project.
+By contributing you agree that your entry and its long description are released under
+[CC0 1.0](LICENSE). This does not include the icon and the images, which stay the property of their
+project.

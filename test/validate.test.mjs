@@ -30,6 +30,7 @@ function makeList(entries, settings = {}) {
   return {
     settings: document('list.json', { ...SETTINGS, ...settings }),
     entries: Object.entries(entries).map(([slug, data]) => ({ slug, ...document(`entries/${slug}.json`, data) })),
+    descriptions: [],
     icons: [],
     images: [],
     strays: [],

@@ -11,7 +11,8 @@ the [NKS Hub catalog](https://katalog.nks-hub.cz) and generate each list's READM
 ## How a list works
 
 1. A contributor opens a pull request that adds or edits `entries/<slug>.json`, one file per
-   project, and optionally the project's icon `icons/<slug>.png` and images in `images/<slug>/`.
+   project, and optionally a long description `descriptions/<slug>.md`, the project's icon
+   `icons/<slug>.png` and images in `images/<slug>/`.
 2. The `Check` workflow validates the changed files and reports problems as annotations with the fix.
 3. A maintainer merges the pull request.
 4. The `Publish` workflow sends every entry of the list to the catalog. The catalog creates, updates
@@ -23,7 +24,9 @@ The request always carries the whole list with a SHA-256 fingerprint per entry, 
 missed run does no harm: the catalog compares fingerprints and changes only what differs. An entry
 that the catalog rejected is left out of the README until a later run succeeds.
 
-An entry with an icon also carries the SHA-256 of the file, and an entry with images a list of
+An entry with a long description carries its text as `body`, and the text is part of the fingerprint.
+When the file is deleted, the catalog keeps the last text. An entry with an icon also carries the
+SHA-256 of the file, and an entry with images a list of
 `{ file, sha256, alt }` in the order of the entry file. The request does not contain the files: the
 catalog downloads them from `raw.githubusercontent.com` at the published commit and compares the
 hashes. Neither field is part of the fingerprint, so the catalog compares them on their own. When it
@@ -85,9 +88,9 @@ run. With `--network`, an address counts as dead on 404, 410, a DNS or TLS failu
 timeout that repeats after one retry. A 401, 403 or 429 and a licence that GitHub does not
 recognise are warnings for the maintainer and do not fail the check. With `--changed <file>` it
 checks only the listed paths, and `--outside-contributor` adds the limits for pull requests from
-outside the organization: at most 3 entries, where an entry, its icon and its images count as one,
-and no file other than `entries/*.json`, `icons/*.png` and `images/*/*`. Inside GitHub Actions the problems are printed as
-`::error` annotations and appended to the run summary.
+outside the organization: at most 3 entries, where all files of an entry count as one, and no file
+other than `entries/*.json`, `descriptions/*.md`, `icons/*.png` and `images/*/*`. Inside GitHub
+Actions the problems are printed as `::error` annotations and appended to the run summary.
 
 `publish.mjs` runs the whole publish step: validation, request, lock and README. To try it against
 a test catalog, pass a token yourself:
@@ -111,12 +114,18 @@ CATALOG_URL=https://catalog.example.test CATALOG_TOKEN=<token> \
 |---|---|---|
 | `list.json` | maintainers | Title, tagline, scope, sections, `requiresOpenSource`, catalog category. Schema: [`schema/list.schema.json`](schema/list.schema.json). |
 | `entries/<slug>.json` | contributors | One project. Schema: [`schema/entry.schema.json`](schema/entry.schema.json); the rules are explained in [`templates/AGENTS.md`](templates/AGENTS.md). |
+| `descriptions/<slug>.md` | contributors | Long description in Markdown, optional. See the rules below. |
 | `icons/<slug>.png` | contributors | Official icon of the project, optional. See the rules below. |
 | `images/<slug>/` | contributors | Up to 6 screenshots listed in `images` of the entry, optional. See the rules below. |
 | `catalog.lock.json` | bot | `slug` to `{ id, url }` of the entry's page in the catalog. |
 | `stats.json` | bot | `slug` to `{ stars, archived }` for GitHub repositories. |
 | `README.md` | bot | Generated from the four files above. Only entries present in the lock are listed. |
 | `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `LICENSE`, `.github/` | maintainers | Copied from [`templates/`](templates). |
+
+A long description is English Markdown of 200 to 6000 characters with headings `##` and `###`. The
+check refuses HTML, images, tables, links other than `https://`, invisible characters and a file
+without an entry of the same slug. The catalog refuses HTML on its own and shows only the elements
+that `templates/AGENTS.md` allows. The generated README does not contain the text.
 
 An icon is a still PNG, square, 128 to 512 px on each side and at most 102400 bytes. The check reads
 the file header and walks its chunks up to `IEND`; it does not decode the image. It also fails on an
@@ -177,8 +186,9 @@ connection on the project's page and finds the project by its MCP filter.
 - `check.yml` runs on `pull_request`, never on `pull_request_target`, with `contents: read`. The
   pull request is checked out as data; the scripts come from a separate clone of this repository
   outside the workspace.
-- The check reads only regular files. A symbolic link in `entries/`, `icons/` or `images/` is an
-  error and is not followed. At most 102400 bytes of an icon and 1048576 bytes of an image are read,
+- The check reads only regular files. A symbolic link in `entries/`, `descriptions/`, `icons/` or
+  `images/` is an error and is not followed. At most 24000 bytes of a description, 102400 bytes of an
+  icon and 1048576 bytes of an image are read,
   and changed paths are passed on NUL-separated, so a line break in a file name cannot hide a path.
 - `publish.yml` runs only for `refs/heads/main` and one run at a time per repository. It asks
   GitHub for an OIDC token whose audience is the catalog address. The catalog accepts the token
@@ -190,7 +200,7 @@ connection on the project's page and finds the project by its MCP filter.
   older run. Start the Publish workflow again instead of re-running an old run.
 - The bot's commit touches `catalog.lock.json`, `README.md` and `stats.json` only. A push made with
   `GITHUB_TOKEN` does not start another run, and the calling workflow also filters on
-  `entries/**`, `icons/**`, `images/**` and `list.json`.
+  `entries/**`, `descriptions/**`, `icons/**`, `images/**` and `list.json`.
 - `actions/checkout` is the only third-party action and is pinned to a commit SHA.
 
 A pull request can edit the calling workflow of its own list, and GitHub then runs the edited
