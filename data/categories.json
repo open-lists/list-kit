@@ -2,6 +2,7 @@
   "cat_analytics": "Analytics",
   "cat_analytics_clients": "Analytics clients and SDKs",
   "cat_civic": "Public administration and civic projects",
+  "cat_commerce": "Commerce and finance",
   "cat_communication": "Communication",
   "cat_development": "Development",
   "cat_development_api": "APIs and HTTP",
@@ -26,5 +27,7 @@
   "cat_system_tools": "System tools",
   "cat_system_tools_files": "Files and sync",
   "cat_system_tools_input": "Keyboard, mouse and clipboard",
-  "cat_system_tools_windows": "Window and desktop management"
+  "cat_system_tools_windows": "Window and desktop management",
+  "cat_technology": "Technology and science",
+  "cat_vehicles": "Cars and transport"
 }
