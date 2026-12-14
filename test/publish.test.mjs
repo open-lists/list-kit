@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { KIT_ROOT } from '../lib/list.mjs';
-import { nextLock } from '../lib/publish.mjs';
+import { iconWarnings, nextLock } from '../lib/publish.mjs';
 
 const FIXTURE = join(KIT_ROOT, 'test', 'fixtures', 'awesome-sample');
 const SLUGS = ['alpha-tool', 'beta-service', 'delta-lib', 'gamma-server', 'omega-draft'];
@@ -180,6 +180,52 @@ test('in GitHub Actions the token comes from the OIDC provider with the catalog 
   assert.equal(tokenRequest.headers.authorization, 'Bearer runner-request-token');
   assert.equal(ingestRequest.headers.authorization, `Bearer ${OIDC_JWT}`);
   assert.match(run.stdout, new RegExp(`^::add-mask::${OIDC_JWT}$`, 'm'));
+});
+
+test('an icon the catalog refused is a warning at the icon file and does not fail the run', async (t) => {
+  const iconError = 'The image could not be decoded.\n::error::injected | <b>';
+  const catalog = await startCatalog((body) => [200, {
+    results: body.entries.map((entry, index) => ({ ...ok(entry.slug, 'unchanged', 101 + index), ...(index === 0 && { iconError }) })),
+  }]);
+  t.after(catalog.close);
+  const dir = copyOfFixture(t);
+  const summaryFile = join(dir, 'summary.md');
+
+  const run = await runPublish(dir, {
+    CATALOG_URL: catalog.url,
+    GITHUB_ACTIONS: 'true',
+    ACTIONS_ID_TOKEN_REQUEST_URL: `${catalog.url}/token?api-version=2.0`,
+    ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'runner-request-token',
+    GITHUB_STEP_SUMMARY: summaryFile,
+  });
+
+  assert.equal(run.code, 0, run.stderr);
+  const { entries } = JSON.parse(catalog.requests[1].body);
+  assert.deepEqual(entries.filter((entry) => entry.iconSha256).map((entry) => entry.slug), ['alpha-tool']);
+  const warnings = run.stdout.split('\n').filter((line) => line.startsWith('::warning'));
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /^::warning file=icons\/alpha-tool\.png,line=1,title=icon::The catalog did not accept the icon: The image could not be decoded\.%0A::error::injected/);
+  assert.equal(/^::error/m.test(run.stdout), false);
+  assert.match(readFileSync(summaryFile, 'utf8'),
+    /^### Icons that were not accepted\n\n- `icons\/alpha-tool\.png`: The image could not be decoded\. ::error::injected \| {2}b>$/m);
+  assert.equal(Object.keys(JSON.parse(read(dir, 'catalog.lock.json'))).length, 5);
+});
+
+test('iconWarnings: results without iconError, or with null, give none', () => {
+  assert.deepEqual(iconWarnings([ok('alpha', 'created', 1), { ...ok('beta', 'updated', 2), iconError: null }]), []);
+});
+
+test('a list with a broken icon is not sent at all', async (t) => {
+  const catalog = await startCatalog(() => [200, { results: [] }]);
+  t.after(catalog.close);
+  const dir = copyOfFixture(t);
+  writeFileSync(join(dir, 'icons', 'beta-service.png'), 'GIF89a');
+
+  const run = await runPublish(dir, { CATALOG_URL: catalog.url, CATALOG_TOKEN: 'local-token' });
+
+  assert.equal(run.code, 1);
+  assert.match(run.stdout, /^icons\/beta-service\.png:1 {2}error {2}icon-format$/m);
+  assert.equal(catalog.requests.length, 0);
 });
 
 test('without any token the run stops before it calls the catalog', async (t) => {

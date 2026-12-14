@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - entries/**
+      - icons/**
       - list.json
   workflow_dispatch:
 

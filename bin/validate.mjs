@@ -10,7 +10,8 @@ const USAGE = `Usage: node bin/validate.mjs [list-dir] [options]
 
   --changed <file>         check only the paths listed in <file> (one per line or NUL-separated,
                            relative to the list root), as a pull request check does
-  --outside-contributor    with --changed: allow only entries/*.json and at most 3 entries
+  --outside-contributor    with --changed: allow only entries/*.json and icons/*.png and at most
+                           3 entries; an entry and its icon count as one
   --network                also request every address and the GitHub API (uses GITHUB_TOKEN if set)
   --tags <file>            tag list to use instead of list-kit data/tags.json
 
@@ -41,12 +42,18 @@ if (args.positionals.length > 1 || (args.values['outside-contributor'] && !args.
   process.exit(2);
 }
 
-const changed = args.values.changed
-  ? readFileSync(args.values.changed, 'utf8').split(/[\0\r\n]+/).filter(Boolean).map((path) => path.replaceAll('\\', '/'))
-  : null;
+// Git allows line breaks and backslashes in file names. The NUL-separated form comes from
+// `git diff -z` and is taken literally, so such a name cannot pass for several allowed ones.
+function readPaths(file) {
+  const text = readFileSync(file, 'utf8');
+  const paths = text.includes('\0') ? text.split('\0') : text.replaceAll('\\', '/').split(/\r?\n/);
+  return paths.filter(Boolean);
+}
+
+const changed = args.values.changed ? readPaths(args.values.changed) : null;
 
 const list = loadList(args.positionals[0] ?? '.');
-const { problems, targets } = validateList(list, {
+const { problems, targets, icons } = validateList(list, {
   tags: readTags(args.values.tags),
   changed,
   outsideContributor: args.values['outside-contributor'],
@@ -59,5 +66,5 @@ if (args.values.network) {
   problems.push(...await checkNetwork(sound, { token: process.env.GITHUB_TOKEN }));
 }
 
-printReport(problems, targets.length);
+printReport(problems, { entries: targets.length, icons: icons.length });
 process.exitCode = countLevels(problems).errors > 0 ? 1 : 0;

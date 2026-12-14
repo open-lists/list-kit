@@ -49,6 +49,20 @@ test('"$schema" is left out of the data and of the fingerprint', () => {
   assert.equal('$schema' in after.data, false);
 });
 
+test('iconSha256 is the SHA-256 of the icon file, and an entry without an icon has no such field', () => {
+  const [alpha, ...others] = payload().entries;
+  // Reference value from sha256sum.
+  assert.equal(alpha.iconSha256, '79dd876a79437d8314a954e69c0a2d36f8abb017586d2b0bf0e3dfef940917ac');
+  for (const entry of others) assert.equal('iconSha256' in entry, false, entry.slug);
+});
+
+test('an icon does not move the fingerprint of its entry', () => {
+  const list = loadValidList(FIXTURE);
+  const bare = buildPayload({ ...list, icons: [] }, { tags: readTags(), ...SOURCE }).entries[0];
+  assert.deepEqual(Object.keys(bare), ['slug', 'sha256', 'category', 'data']);
+  assert.equal(bare.sha256, payload().entries[0].sha256);
+});
+
 test('payload carries schema 1, the source and the list settings the catalog needs', () => {
   const body = payload();
   assert.equal(body.schema, 1);

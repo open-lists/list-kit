@@ -52,4 +52,4 @@ if (problems.length > 0) fail(problems.map((problem) => `${problem.message} ${pr
 cpSync(join(KIT_ROOT, 'templates'), target, { recursive: true });
 writeFileSync(join(target, 'list.json'), `${JSON.stringify(settings, null, 2)}\n`);
 writeReadme(target, loadValidList(target), {});
-console.log(`Created ${target}. Edit the sections in list.json, then add entries/<slug>.json files.`);
+console.log(`Created ${target}. Edit the sections in list.json, then add entries/<slug>.json files and, where a project has an icon, icons/<slug>.png.`);
