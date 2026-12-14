@@ -34,4 +34,4 @@ Every entry is also published in the [NKS Hub catalog](https://katalog.nks-hub.c
 
 ## License
 
-[CC0 1.0 Universal](LICENSE). The list data is dedicated to the public domain. The icons in `icons/` belong to their projects; CC0 does not cover them.
+[CC0 1.0 Universal](LICENSE). The list data is dedicated to the public domain. Icons and images belong to their projects; CC0 does not cover them.

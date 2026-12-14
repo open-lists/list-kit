@@ -33,14 +33,14 @@ function run(script, args, env = {}) {
 test('validate: a clean list exits 0 and prints the totals', () => {
   const result = run('validate.mjs', [FIXTURE]);
   assert.equal(result.code, 0);
-  assert.equal(result.stdout.trim(), '0 errors, 0 warnings, 5 entries and 1 icon checked.');
+  assert.equal(result.stdout.trim(), '0 errors, 0 warnings, 5 entries, 1 icon and 3 images checked.');
 });
 
 test('validate: an invalid entry exits 1 and is reported with file, line, problem and fix', (t) => {
   const result = run('validate.mjs', [brokenCopy(t)]);
   assert.equal(result.code, 1);
   assert.match(result.stdout, /^entries\/broken\.json:4 {2}error {2}schema\n {2}"description" has 10 characters; the minimum is 30\.\n {2}Fix: Write at least 30 characters\.$/m);
-  assert.match(result.stdout, /^1 error, 0 warnings, 6 entries and 1 icon checked\.$/m);
+  assert.match(result.stdout, /^1 error, 0 warnings, 6 entries, 1 icon and 3 images checked\.$/m);
 });
 
 test('validate: in GitHub Actions problems become annotations and a run summary', (t) => {
@@ -60,7 +60,7 @@ test('validate: --changed with NUL-separated paths limits the check to those fil
   writeFileSync(changed, 'entries/alpha-tool.json\0entries/beta-service.json\0');
   const result = run('validate.mjs', [dir, '--changed', changed]);
   assert.equal(result.code, 0);
-  assert.match(result.stdout, /2 entries and 1 icon checked/);
+  assert.match(result.stdout, /2 entries, 1 icon and 3 images checked/);
 });
 
 test('validate: a NUL-separated path is taken literally, whatever characters it holds', (t) => {
@@ -86,7 +86,7 @@ test('validate: a hand-written list of paths may use Windows line ends and separ
   writeFileSync(changed, 'entries\\beta-service.json\r\nicons\\alpha-tool.png\r\n');
   const result = run('validate.mjs', [FIXTURE, '--changed', changed, '--outside-contributor']);
   assert.equal(result.code, 0, result.stdout);
-  assert.match(result.stdout, /1 entry and 1 icon checked/);
+  assert.match(result.stdout, /1 entry, 1 icon and 3 images checked/);
 });
 
 test('validate: a broken icon becomes an annotation at the icon file', (t) => {
@@ -123,7 +123,7 @@ test('annotations escape characters that could start another workflow command', 
 test('the run summary keeps table cells on one line', () => {
   const summary = formatSummary([{
     file: 'entries/a.json', line: 1, rule: 'json', level: 'error', message: 'a | b\nc <script>', fix: 'Repair it.',
-  }], { entries: 1, icons: 0 });
+  }], { entries: 1, icons: 0, images: 0 });
   assert.match(summary, /^\| entries\/a\.json \| 1 \| error \| json \| a \\\| b c &lt;script> \| Repair it\. \|$/m);
 });
 
@@ -140,6 +140,7 @@ test('new-list: creates a skeleton that passes validation and calls the shared w
   }
   assert.deepEqual(readdirSync(join(target, 'entries')), ['.gitkeep']);
   assert.deepEqual(readdirSync(join(target, 'icons')), ['.gitkeep']);
+  assert.deepEqual(readdirSync(join(target, 'images')), ['.gitkeep']);
   assert.equal(readFileSync(join(target, 'catalog.lock.json'), 'utf8'), '{}\n');
   assert.match(readFileSync(join(target, 'LICENSE'), 'utf8'), /^Creative Commons Legal Code\n\nCC0 1\.0 Universal/);
   assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /^# Awesome Sample\n\n> Sample projects used by the tests\.\n/);

@@ -1,5 +1,7 @@
 * text=auto eol=lf
 *.png binary
+*.jpg binary
+*.webp binary
 README.md linguist-generated
 catalog.lock.json linguist-generated
 stats.json linguist-generated

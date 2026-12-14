@@ -14,5 +14,15 @@
     "linux",
     "macos",
     "windows"
+  ],
+  "images": [
+    {
+      "file": "conversion-report.jpg",
+      "alt": "Report of a finished conversion"
+    },
+    {
+      "file": "1.png",
+      "alt": "Terminal window with the list of converted files"
+    }
   ]
 }

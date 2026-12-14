@@ -100,7 +100,7 @@ test('publish: main only, one run per repository, never started by the bot', () 
   assert.match(shared, /ref: main/);
 
   const caller = workflow(CALLERS, 'publish');
-  assert.match(caller, /push:\n {4}branches: \[main\]\n {4}paths:\n {6}- entries\/\*\*\n {6}- icons\/\*\*\n {6}- list\.json\n/);
+  assert.match(caller, /push:\n {4}branches: \[main\]\n {4}paths:\n {6}- entries\/\*\*\n {6}- icons\/\*\*\n {6}- images\/\*\*\n {6}- list\.json\n/);
   assert.match(caller, /permissions:\n {6}contents: write\n {6}id-token: write\n/);
   // The catalog checks job_workflow_ref against this path at refs/heads/main.
   assert.match(caller, /uses: open-lists\/list-kit\/\.github\/workflows\/publish\.yml@main/);

@@ -70,8 +70,29 @@ test('iconSha256 is the SHA-256 of the icon file, and an entry without an icon h
 test('an icon does not move the fingerprint of its entry', () => {
   const list = loadValidList(FIXTURE);
   const bare = buildPayload({ ...list, icons: [] }, { tags: readTags(), ...SOURCE }).entries[0];
-  assert.deepEqual(Object.keys(bare), ['slug', 'sha256', 'category', 'data']);
+  assert.deepEqual(Object.keys(bare), ['slug', 'sha256', 'images', 'category', 'data']);
   assert.equal(bare.sha256, payload().entries[0].sha256);
+});
+
+test('images keep the order of the entry file and carry the hash of each file and its text', () => {
+  const [alpha, beta, ...others] = payload().entries;
+  // Reference values from sha256sum.
+  assert.deepEqual(alpha.images, [
+    { file: 'conversion-report.jpg', sha256: '65153f1e4c993a0227e8033e19ecb217d7e45a5ed51aaa40bbe23b6df63b31d7', alt: 'Report of a finished conversion' },
+    { file: '1.png', sha256: '906cd078567b4b9eea82a7366537d5b2f1911f2bb618f6528f1a89a02817c388', alt: 'Terminal window with the list of converted files' },
+  ]);
+  assert.equal(beta.images[0].sha256, '7abdc4135bcd89414af7d985f235071d3ea24159719ab6230709811bc129f606');
+  for (const entry of others) assert.equal('images' in entry, false, entry.slug);
+});
+
+test('images stay out of the data and of the fingerprint', () => {
+  const list = loadValidList(FIXTURE);
+  const before = payload().entries[0];
+  assert.equal('images' in before.data, false);
+  delete list.entries[0].data.images;
+  const after = buildPayload(list, { tags: readTags(), ...SOURCE }).entries[0];
+  assert.equal(after.sha256, before.sha256);
+  assert.equal('images' in after, false);
 });
 
 test('payload carries schema 1, the source and the list settings the catalog needs', () => {

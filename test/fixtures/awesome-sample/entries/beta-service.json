@@ -10,5 +10,11 @@
   ],
   "platforms": [
     "web"
+  ],
+  "images": [
+    {
+      "file": "1.webp",
+      "alt": "Chart of page views in the last 30 days"
+    }
   ]
 }

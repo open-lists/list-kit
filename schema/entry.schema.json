@@ -67,6 +67,30 @@
       "uniqueItems": true,
       "items": { "enum": ["web", "windows", "macos", "linux", "android", "ios", "cli", "self-hosted"] }
     },
+    "images": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "description": "Screenshots from images/<slug>/, the most telling one first.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "alt"],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}\\.(png|jpg|webp)$",
+            "description": "File name in images/<slug>/: lowercase letters, digits and hyphens, then .png, .jpg or .webp."
+          },
+          "alt": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 200,
+            "description": "What the image shows, in English."
+          }
+        }
+      }
+    },
     "mcpEndpoint": {
       "type": "string",
       "format": "uri",

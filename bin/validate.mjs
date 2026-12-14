@@ -10,8 +10,8 @@ const USAGE = `Usage: node bin/validate.mjs [list-dir] [options]
 
   --changed <file>         check only the paths listed in <file> (one per line or NUL-separated,
                            relative to the list root), as a pull request check does
-  --outside-contributor    with --changed: allow only entries/*.json and icons/*.png and at most
-                           3 entries; an entry and its icon count as one
+  --outside-contributor    with --changed: allow only entries/*.json, icons/*.png and images/*/*
+                           and at most 3 entries; an entry, its icon and its images count as one
   --network                also request every address and the GitHub API (uses GITHUB_TOKEN if set)
   --tags <file>            tag list to use instead of list-kit data/tags.json
 
@@ -53,7 +53,7 @@ function readPaths(file) {
 const changed = args.values.changed ? readPaths(args.values.changed) : null;
 
 const list = loadList(args.positionals[0] ?? '.');
-const { problems, targets, icons } = validateList(list, {
+const { problems, targets, icons, images } = validateList(list, {
   tags: readTags(args.values.tags),
   categories: readCategories(),
   changed,
@@ -67,5 +67,5 @@ if (args.values.network) {
   problems.push(...await checkNetwork(sound, { token: process.env.GITHUB_TOKEN }));
 }
 
-printReport(problems, { entries: targets.length, icons: icons.length });
+printReport(problems, { entries: targets.length, icons: icons.length, images: images.length });
 process.exitCode = countLevels(problems).errors > 0 ? 1 : 0;

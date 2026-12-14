@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { KIT_ROOT } from '../lib/list.mjs';
-import { iconWarnings, nextLock } from '../lib/publish.mjs';
+import { mediaWarnings, nextLock } from '../lib/publish.mjs';
 
 const FIXTURE = join(KIT_ROOT, 'test', 'fixtures', 'awesome-sample');
 const SLUGS = ['alpha-tool', 'beta-service', 'delta-lib', 'gamma-server', 'omega-draft'];
@@ -211,8 +211,30 @@ test('an icon the catalog refused is a warning at the icon file and does not fai
   assert.equal(Object.keys(JSON.parse(read(dir, 'catalog.lock.json'))).length, 5);
 });
 
-test('iconWarnings: results without iconError, or with null, give none', () => {
-  assert.deepEqual(iconWarnings([ok('alpha', 'created', 1), { ...ok('beta', 'updated', 2), iconError: null }]), []);
+test('images the catalog refused are a warning at the entry file and do not fail the run', async (t) => {
+  const catalog = await startCatalog((body) => [200, {
+    results: body.entries.map((entry, index) =>
+      ({ ...ok(entry.slug, 'unchanged', 101 + index), ...(index === 1 && { imagesError: '1.webp: hash_mismatch' }) })),
+  }]);
+  t.after(catalog.close);
+  const dir = copyOfFixture(t);
+
+  const run = await runPublish(dir, {
+    CATALOG_URL: catalog.url,
+    GITHUB_ACTIONS: 'true',
+    ACTIONS_ID_TOKEN_REQUEST_URL: `${catalog.url}/token?api-version=2.0`,
+    ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'runner-request-token',
+  });
+
+  assert.equal(run.code, 0, run.stderr);
+  const { entries } = JSON.parse(catalog.requests[1].body);
+  assert.deepEqual(entries.filter((entry) => entry.images).map((entry) => [entry.slug, entry.images.length]), [['alpha-tool', 2], ['beta-service', 1]]);
+  assert.match(run.stdout, /^::warning file=entries\/beta-service\.json,line=1,title=images::The catalog did not accept all images: 1\.webp: hash_mismatch Fix: /m);
+  assert.match(run.stdout, /^### Entries whose images were not all accepted\n\n- `images\/beta-service\/`: 1\.webp: hash_mismatch$/m);
+});
+
+test('mediaWarnings: results without iconError and imagesError, or with null, give none', () => {
+  assert.deepEqual(mediaWarnings([ok('alpha', 'created', 1), { ...ok('beta', 'updated', 2), iconError: null, imagesError: null }]), []);
 });
 
 test('a list with a broken icon is not sent at all', async (t) => {

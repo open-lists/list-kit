@@ -19,8 +19,8 @@ jobs:
   publish:
     name: Publish to the catalog
     # The bot's own commit must not start another run. GitHub already skips pushes made with
-    # GITHUB_TOKEN, and the callers filter on entries/**, icons/** and list.json; this is the
-    # third guard.
+    # GITHUB_TOKEN, and the callers filter on entries/**, icons/**, images/** and list.json; this
+    # is the third guard.
     if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-24.04
     timeout-minutes: 15

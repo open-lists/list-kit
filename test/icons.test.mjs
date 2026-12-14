@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { crc32, deflateSync } from 'node:zlib';
-import { checkIcon, ICON_MAX_BYTES, readPng } from '../lib/icons.mjs';
+import { readPng } from '../lib/formats.mjs';
+import { checkIcon, ICON_MAX_BYTES } from '../lib/icons.mjs';
 import { loadList } from '../lib/list.mjs';
 import { validateList } from '../lib/validate.mjs';
 
