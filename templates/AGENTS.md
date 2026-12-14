@@ -1,8 +1,8 @@
 # Adding or editing an entry
 
 This file is for people and coding agents who want to add a project to this list or correct one.
-One project is one JSON file in `entries/`, with an optional icon in `icons/`. A pull request
-changes those files and nothing else.
+One project is one JSON file in `entries/`, with an optional icon in `icons/` and optional images
+in `images/`. A pull request changes those files and nothing else.
 
 ## Before you start
 
@@ -20,8 +20,9 @@ changes those files and nothing else.
    single hyphens, at most 60 characters: `entries/tracy.json`.
 3. Fill in the fields described below.
 4. If the project has an icon, add it as `icons/<slug>.png` (see "The icon").
-5. Run the check on your machine (see "Run the check locally") and fix what it reports.
-6. Open a pull request and fill in its template, including your relation to the project.
+5. If the project is yours, you can add screenshots to `images/<slug>/` (see "Images").
+6. Run the check on your machine (see "Run the check locally") and fix what it reports.
+7. Open a pull request and fill in its template, including your relation to the project.
 
 ## The entry file
 
@@ -51,6 +52,7 @@ changes those files and nothing else.
 | `tags` | yes | 2 to 6 codes from [`data/tags.json`](https://github.com/open-lists/list-kit/blob/main/data/tags.json) in list-kit. See "Choosing tags". |
 | `license` | with `repository` | SPDX identifier from the repository, such as `MIT` or `Apache-2.0`. `proprietary` is accepted only when `requiresOpenSource` is `false`. |
 | `platforms` | no | Any of `web`, `windows`, `macos`, `linux`, `android`, `ios`, `cli`, `self-hosted`. |
+| `images` | no | 1 to 6 records `{ "file": "1.png", "alt": "Debug bar under a page" }`. See "Images". |
 | `mcpEndpoint` | one of the two with `mcp_server` | `https://` address of a hosted MCP server. Any other kind can have it too. See "MCP servers". |
 | `mcpPackage` | one of the two with `mcp_server` | Command that starts the MCP server locally, such as `npx @playwright/mcp@latest`. Any other kind can have it too. See "MCP servers". |
 | `mcpRelation` | with `mcp_server` only | `official` or `community`. See "MCP servers". |
@@ -146,6 +148,39 @@ project's page.
 
 Icons belong to their projects. The CC0 licence of this list does not apply to them.
 
+## Images
+
+An entry can show what the project looks like. The files are in `images/<slug>/`, and `images` in
+the entry file says which ones to show and in what order:
+
+```json
+"images": [
+  { "file": "debug-bar.png", "alt": "Debug bar under a page with the list of SQL queries" },
+  { "file": "exception.webp", "alt": "Error page with the source code around the failed line" }
+]
+```
+
+| Property | Rule |
+|---|---|
+| Number | At most 6. The first one is the most telling one. |
+| File name | Up to 40 lowercase letters, digits and hyphens, then `.png`, `.jpg` or `.webp` to match the format. |
+| Format | PNG, JPEG or WebP, not animated. |
+| Dimensions | 320 to 3840 px on each side. |
+| File size | At most 1048576 bytes per file. |
+| `alt` | Required. One line of plain English text, 10 to 200 characters, that says what the image shows. |
+| Metadata | None. EXIF, XMP, IPTC, comments and text chunks fail the check, because they can hold a location or a name. |
+
+- Add images only when you have the right to publish them: the project is yours, or its licence
+  covers them. Do not copy screenshots from the website of somebody else's project.
+- Show the project itself, such as its main window or a typical result. Leave images out when there
+  is nothing to see, as with most libraries and command-line tools.
+- Nothing in the image may identify a person or a private system: no real names, e-mail addresses,
+  phone numbers, licence plates, internal addresses or signed-in accounts. Use made-up data.
+- A merged file stays in the history of the repository, also after it was deleted.
+- `exiftool -all= <file>` and `magick <file> -auto-orient -strip <new file>` remove the metadata.
+
+Images belong to their projects. The CC0 licence of this list does not apply to them.
+
 ## What the check enforces
 
 Every pull request runs the `Check` workflow. It reports problems as annotations on the changed
@@ -163,16 +198,18 @@ files and in the run summary, each with the fix. It checks that:
 - `url` answers, the GitHub repository exists, is not archived, has not moved, and its licence
   matches `license`,
 - an icon follows the rules for format, shape and file size above and has an entry with the same
-  slug, and `icons/` holds no other files.
+  slug, and `icons/` holds no other files,
+- images follow the rules above, and the files in `images/<slug>/` are exactly those that `images` in
+  the entry lists.
 
 A site that refuses automated requests (401, 403, 429) and a licence that GitHub does not
 recognise produce a warning, not a failure. A maintainer checks those by hand.
 
 ## What a pull request must not change
 
-A pull request from outside the organization may add or edit only `entries/<slug>.json` and
-`icons/<slug>.png`, for at most 3 entries at a time. An entry and its icon count as one. The check
-fails when the pull request touches anything else:
+A pull request from outside the organization may add or edit only `entries/<slug>.json`,
+`icons/<slug>.png` and files in `images/<slug>/`, for at most 3 entries at a time. An entry, its
+icon and its images count as one. The check fails when the pull request touches anything else:
 
 - `README.md`, `catalog.lock.json` and `stats.json` are written by a bot,
 - `list.json`, `.github/`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and `LICENSE` are changed
@@ -212,13 +249,14 @@ Exit code 0 means the check passed. Set `GITHUB_TOKEN` if the GitHub API reports
 
 A maintainer merges the pull request. The `Publish` workflow then sends the list to the
 [NKS Hub catalog](https://katalog.nks-hub.cz), where the entry gets its own page with the icon as
-its logo. Catalog editors add the Czech and Slovak text there. The bot writes `catalog.lock.json`
-and regenerates `README.md`, where the project name links to the catalog page. Do not edit
-`README.md` by hand; the next run overwrites it.
+its logo and with its images. Catalog editors add the Czech and Slovak text there. The bot writes
+`catalog.lock.json` and regenerates `README.md`, where the project name links to the catalog page.
+Do not edit `README.md` by hand; the next run overwrites it. Images are shown in the catalog only.
 
-Editing the entry file or replacing the icon later updates the catalog page. Deleting the entry
-file hides the page in the catalog; delete its icon in the same pull request. Deleting only the
-icon does not remove the logo from the catalog.
+Editing the entry file or replacing its icon or images later updates the catalog page. Deleting the
+entry file hides the page in the catalog; delete its icon and images in the same pull request.
+Deleting only the icon does not remove the logo from the catalog. An image removed from the entry is
+removed from the page as well.
 
 By contributing you agree that your entry is released under [CC0 1.0](LICENSE). This does not
-include the icon, which stays the property of its project.
+include the icon and the images, which stay the property of their project.
