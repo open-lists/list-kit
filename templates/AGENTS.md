@@ -207,8 +207,19 @@ the entry file says which ones to show and in what order:
 | Format | PNG, JPEG or WebP, not animated. |
 | Dimensions | 320 to 3840 px on each side. |
 | File size | At most 1048576 bytes per file. |
-| `alt` | Required. One line of plain English text, 10 to 200 characters, that says what the image shows. |
+| `alt` | Required. One line of plain text, 10 to 200 characters, that says what the image shows. English, or an object with one text per language. |
 | Metadata | None. EXIF, XMP, IPTC, comments and text chunks fail the check, because they can hold a location or a name. |
+
+The catalog is in English, Czech and Slovak. To describe an image in all three, write `alt` as an
+object. `en` is required, `cs` and `sk` are optional; a page without its own text shows the English one:
+
+```json
+{ "file": "debug-bar.png", "alt": {
+  "en": "Debug bar under a page with the list of SQL queries",
+  "cs": "Ladicí lišta pod stránkou se seznamem dotazů SQL",
+  "sk": "Ladiaca lišta pod stránkou so zoznamom dopytov SQL"
+} }
+```
 
 - Add images only when you have the right to publish them: the project is yours, or its licence
   covers them. Do not copy screenshots from the website of somebody else's project.

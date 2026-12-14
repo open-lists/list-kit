@@ -91,10 +91,20 @@
             "description": "File name in images/<slug>/: lowercase letters, digits and hyphens, then .png, .jpg or .webp."
           },
           "alt": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 200,
-            "description": "What the image shows, in English."
+            "description": "What the image shows: a text in English, or one text for each language of the catalog.",
+            "oneOf": [
+              { "type": "string", "minLength": 10, "maxLength": 200 },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["en"],
+                "properties": {
+                  "en": { "type": "string", "minLength": 10, "maxLength": 200 },
+                  "cs": { "type": "string", "minLength": 10, "maxLength": 200 },
+                  "sk": { "type": "string", "minLength": 10, "maxLength": 200 }
+                }
+              }
+            ]
           }
         }
       }

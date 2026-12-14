@@ -257,6 +257,24 @@ test('schema: "images" holds 1 to 6 records with a file name and a text of 10 to
   }
 });
 
+test('schema: "alt" is a text or an object with English and optionally Czech and Slovak', (t) => {
+  const [en, cs, sk] = ['Chart of page views in the last 30 days', 'Graf zobrazení stránek za posledních 30 dní', 'Graf zobrazení stránok za posledných 30 dní'];
+  const check = (alt) => located(copyOfFixture(t, (path) => editEntry(path, 'beta-service', (data) => { data.images[0].alt = alt; })));
+  for (const alt of [en, { en }, { en, cs }, { cs, en, sk }]) assert.deepEqual(check(alt), [], JSON.stringify(alt));
+  for (const alt of [{}, { cs, sk }, { en, de: 'Diagramm der Seitenaufrufe' }, { en, cs: 'Graf' }, { en, cs: 'a'.repeat(201) }, { en, cs: null }, [en], null]) {
+    assert.deepEqual(check(alt), [['entries/beta-service.json', 'schema']], JSON.stringify(alt));
+  }
+});
+
+test('image-alt: every language is one line of plain text', (t) => {
+  const dir = copyOfFixture(t, (path) => editEntry(path, 'beta-service', (data) => {
+    data.images[0].alt = { en: 'Chart of page views', cs: 'Graf zobrazení\nstránek', sk: ' Graf zobrazení stránok' };
+  }));
+  const { problems } = validate(dir);
+  assert.deepEqual(problems.map((problem) => problem.rule), ['image-alt', 'image-alt']);
+  assert.match(problems[0].message, /"alt\.cs" of "1\.webp"/);
+});
+
 test('image-alt: one line of plain text', (t) => {
   for (const alt of ['Chart of\npage views', ' Chart of page views', 'Chart from https://example.org/', 'Chart of page views \u{1F4C8}',
     'Chart of\u200B page views', 'Chart of\u0085page views', 'Chart of \u202Epage views']) {

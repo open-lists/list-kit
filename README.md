@@ -29,7 +29,9 @@ When the file is deleted, the catalog keeps the last text. An entry with an icon
 SHA-256 of the file, and an entry with images a list of
 `{ file, sha256, alt }` in the order of the entry file. The request does not contain the files: the
 catalog downloads them from `raw.githubusercontent.com` at the published commit and compares the
-hashes. Neither field is part of the fingerprint, so the catalog compares them on their own. When it
+hashes. `alt` travels as it is written in the entry: an English text, or an object with `en` and
+optionally `cs` and `sk`. The catalog shows the text in the language of the page, otherwise the
+English one. Neither field is part of the fingerprint, so the catalog compares them on their own. When it
 cannot use an icon or an image, it publishes the entry anyway, and the run shows a warning at the
 icon or the entry file. A missing icon never removes a logo from the catalog, while an image that is
 no longer listed disappears from the page. The images of an entry are replaced together: when one of

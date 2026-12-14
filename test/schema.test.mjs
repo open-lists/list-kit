@@ -13,6 +13,17 @@ test('a value of the declared type passes and another type is reported once', ()
   assert.deepEqual(keywords({ type: 'object' }, null), ['type']);
 });
 
+test('oneOf checks the alternative of the same type', () => {
+  const schema = { oneOf: [{ type: 'string', minLength: 3 }, { type: 'object', required: ['en'], properties: { en: { type: 'string', minLength: 3 } } }] };
+  assert.deepEqual(keywords(schema, 'text'), []);
+  assert.deepEqual(keywords(schema, 'ab'), ['minLength']);
+  assert.deepEqual(keywords(schema, { en: 'text' }), []);
+  assert.deepEqual(keywords(schema, {}), ['required']);
+  assert.deepEqual(validateSchema(schema, { en: 'ab' }, 'images[0].alt').map((problem) => problem.path), ['images[0].alt.en']);
+  const [problem] = validateSchema(schema, ['text'], 'images[0].alt');
+  assert.equal(problem.message, '"images[0].alt" must be of type string or object, but it is of type array.');
+});
+
 test('enum accepts listed values only', () => {
   assert.deepEqual(keywords({ enum: ['a', 'b'] }, 'b'), []);
   assert.deepEqual(keywords({ enum: ['a', 'b'] }, 'c'), ['enum']);

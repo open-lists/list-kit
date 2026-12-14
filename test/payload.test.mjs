@@ -114,6 +114,15 @@ test('images keep the order of the entry file and carry the hash of each file an
   for (const entry of others) assert.equal('images' in entry, false, entry.slug);
 });
 
+test('a description by language travels as it is written', () => {
+  const list = loadValidList(FIXTURE);
+  const alt = { en: 'Report of a finished conversion', cs: 'Zpráva o dokončeném převodu' };
+  list.entries[0].data.images[0].alt = alt;
+  const [alpha] = buildPayload(list, { tags: readTags(), ...SOURCE }).entries;
+  assert.deepEqual(alpha.images[0].alt, alt);
+  assert.equal(alpha.sha256, payload().entries[0].sha256);
+});
+
 test('images stay out of the data and of the fingerprint', () => {
   const list = loadValidList(FIXTURE);
   const before = payload().entries[0];
