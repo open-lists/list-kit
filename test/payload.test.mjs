@@ -160,6 +160,16 @@ test('payload tags are the used codes only, sorted, with their names', () => {
   assert.equal(tags.postgresql, 'PostgreSQL');
 });
 
+test('a code missing from data/tags.json gets a name made of the code, a known code keeps its name', () => {
+  const list = loadValidList(FIXTURE);
+  list.entries[0].data = { ...list.entries[0].data, tags: ['json', 'home-automation', 'cobol', 'web3'] };
+  const { tags } = buildPayload(list, { tags: readTags(), ...SOURCE });
+  assert.equal(tags['home-automation'], 'Home automation');
+  assert.equal(tags.cobol, 'Cobol');
+  assert.equal(tags.web3, 'Web3');
+  assert.equal(tags.json, 'JSON');
+});
+
 test('two builds of the same list are byte for byte the same', () => {
   assert.equal(JSON.stringify(payload()), JSON.stringify(payload()));
 });

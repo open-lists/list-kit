@@ -6,7 +6,7 @@ import test from 'node:test';
 import { crc32, deflateSync } from 'node:zlib';
 import { detectFormat } from '../lib/formats.mjs';
 import { checkImage, IMAGE_MAX_BYTES } from '../lib/images.mjs';
-import { KIT_ROOT, loadList, readCategories, readTags } from '../lib/list.mjs';
+import { KIT_ROOT, loadList, readCategories } from '../lib/list.mjs';
 import { validateList } from '../lib/validate.mjs';
 
 const FIXTURE = join(KIT_ROOT, 'test', 'fixtures', 'awesome-sample');
@@ -107,7 +107,7 @@ function editEntry(dir, slug, edit) {
 }
 
 const validate = (dir, options = {}) =>
-  validateList(loadList(dir), { tags: readTags(), categories: readCategories(), ...options });
+  validateList(loadList(dir), { categories: readCategories(), ...options });
 const located = (dir, options) => validate(dir, options).problems.map((problem) => [problem.file, problem.rule]);
 
 test('a still PNG, JPEG or WebP with sides of 320 to 3840 px passes', () => {

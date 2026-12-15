@@ -71,7 +71,7 @@ function listOnDisk(t, slugs, icons = {}) {
   return dir;
 }
 
-const validate = (dir, options = {}) => validateList(loadList(dir), { tags: { json: 'JSON', php: 'PHP' }, categories: { cat_development: 'Development' }, ...options });
+const validate = (dir, options = {}) => validateList(loadList(dir), { categories: { cat_development: 'Development' }, ...options });
 const located = (dir, options) => validate(dir, options).problems.map((problem) => [problem.file, problem.rule]);
 
 /** Creates a symbolic link, or skips the test on a Windows account that may not create one. */

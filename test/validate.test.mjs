@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkDescription, urlKey, validateList } from '../lib/validate.mjs';
 
-const TAGS = { json: 'JSON', php: 'PHP' };
 const CATEGORIES = {
   cat_development: 'Development', cat_development_cli: 'Command line', cat_games: 'Games', cat_maps: 'Maps', cat_maps_weather: 'Weather',
 };
@@ -37,7 +36,7 @@ function makeList(entries, settings = {}) {
   };
 }
 
-const problemsOf = (list, options = {}) => validateList(list, { tags: TAGS, categories: CATEGORIES, ...options }).problems;
+const problemsOf = (list, options = {}) => validateList(list, { categories: CATEGORIES, ...options }).problems;
 const rulesOf = (list, options) => problemsOf(list, options).map((problem) => problem.rule);
 const entryRules = (changes, settings) => rulesOf(makeList({ alpha: { ...ENTRY, ...changes } }, settings));
 const without = (field) => {
@@ -131,11 +130,10 @@ test('schema: kind, platforms and unknown fields', () => {
 test('schema: 2 to 6 distinct tags', () => {
   assert.deepEqual(entryRules({ tags: ['json'] }), ['schema']);
   assert.deepEqual(entryRules({ tags: ['json', 'json'] }), ['schema']);
-  const seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
-  const tags = Object.fromEntries(seven.map((code) => [code, code]));
+  const seven = ['aa', 'bb', 'cc', 'dd', 'ee', 'ff', 'gg'];
   const list = (count) => makeList({ alpha: { ...ENTRY, tags: seven.slice(0, count) } });
-  assert.deepEqual(problemsOf(list(6), { tags }), []);
-  assert.deepEqual(rulesOf(list(7), { tags }), ['schema']);
+  assert.deepEqual(problemsOf(list(6)), []);
+  assert.deepEqual(rulesOf(list(7)), ['schema']);
 });
 
 test('schema: license is required together with repository', () => {
@@ -151,11 +149,15 @@ test('section: the id must exist in list.json', () => {
   assert.match(problem.fix, /tools, apps/);
 });
 
-test('tag: every code must exist in the tag list', () => {
-  assert.deepEqual(entryRules({ tags: ['php', 'json'] }), []);
-  const [problem] = problemsOf(makeList({ alpha: { ...ENTRY, tags: ['php', 'cobol'] } }));
+test('tag: a code missing from data/tags.json passes, one the catalog would refuse does not', () => {
+  assert.deepEqual(entryRules({ tags: ['php', 'cobol'] }), []);
+  assert.deepEqual(entryRules({ tags: ['home-automation', 'web3'] }), []);
+  for (const code of ['Cobol', 'home_automation', 'home--automation', '3d-printing', 'a'.repeat(41)]) {
+    assert.deepEqual(entryRules({ tags: ['php', code] }), ['schema'], code);
+  }
+  const [problem] = problemsOf(makeList({ alpha: { ...ENTRY, tags: ['php', 'c'] } }));
   assert.equal(problem.rule, 'tag');
-  assert.match(problem.message, /"cobol"/);
+  assert.match(problem.message, /"c"/);
 });
 
 test('urlKey ignores host case, trailing slashes and, on forges, path case and .git', () => {
@@ -289,7 +291,7 @@ test('mcp-server: another kind names its own server and has the tag mcp, a serve
     assert.deepEqual(entryRules({ kind: 'service', ...field }), ['mcp-server'], Object.keys(field)[0]);
   }
   const rules = (kind, fields = {}) => validateList(makeList({ alpha: { ...ENTRY, kind, tags: ['mcp', 'php'], ...fields } }),
-    { tags: { ...TAGS, mcp: 'MCP' }, categories: CATEGORIES }).problems.map((problem) => problem.rule);
+    { categories: CATEGORIES }).problems.map((problem) => problem.rule);
   for (const kind of ['software', 'service', 'website']) {
     assert.deepEqual(rules(kind), [], `${kind} with a server whose address every user sets up`);
     assert.deepEqual(rules(kind, { mcpEndpoint: 'https://alpha.example.org/mcp', mcpPackage: 'uvx alpha' }), [], kind);
@@ -375,7 +377,7 @@ test('list-sections: section ids are unique', () => {
 test('changed mode checks only the listed entries and list.json only when it changed', () => {
   const list = makeList({ alpha: ENTRY, broken: { ...ENTRY, kind: 'app', url: 'https://broken.example.org/', repository: 'https://github.com/example-org/broken' } },
     { catalogCategory: 'development' });
-  const result = validateList(list, { tags: TAGS, categories: CATEGORIES, changed: ['entries/alpha.json'] });
+  const result = validateList(list, { categories: CATEGORIES, changed: ['entries/alpha.json'] });
   assert.deepEqual(result.problems, []);
   assert.deepEqual(result.targets.map((entry) => entry.slug), ['alpha']);
   assert.deepEqual(rulesOf(list, { changed: ['entries/broken.json'] }), ['schema']);
@@ -419,7 +421,7 @@ test('stray-file: anything in entries/ that is not <slug>.json', () => {
 });
 
 test('every problem carries a location, a level and a fix', () => {
-  const list = makeList({ 'Bad_Slug': { ...ENTRY, section: 'games', tags: ['cobol'], description: 'Fast tool' } });
+  const list = makeList({ 'Bad_Slug': { ...ENTRY, section: 'games', tags: ['c'], description: 'Fast tool' } });
   const problems = problemsOf(list);
   assert.ok(problems.length >= 4);
   for (const problem of problems) {

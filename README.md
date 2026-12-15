@@ -153,7 +153,12 @@ together with its subcategory, because the catalog shows the projects of a subca
 too. The code of a subcategory starts with the code of its parent. The payload carries `alsoIn` next
 to `category`. An entry without the field keeps the additional categories the catalog editors gave it.
 
-Tags come from [`data/tags.json`](data/tags.json). To add one, open a pull request that inserts
+A tag is a code such as `home-automation`: 2 to 40 lowercase letters and digits that start with a
+letter, words joined by single hyphens. [`data/tags.json`](data/tags.json) holds the English names
+of known tags. An entry can use a code that is not there: the payload names the tag after its code
+(`home-automation` becomes `Home automation`) and the catalog creates the tag under that name. The
+catalog creates a tag once and ignores names that arrive later, so a tag that needs a better name,
+such as `WebAssembly`, goes into `data/tags.json` first: open a pull request that inserts
 `"code": "English name"` in alphabetical order. A new tag should fit at least two projects. There
 are no tags for platforms, licences, hosting or whole categories, because those are separate fields
 and filters in the catalog; a test compares the tag names with the category names.
@@ -171,7 +176,7 @@ connection on the project's page and finds the project by its MCP filter.
 
 | Path | Purpose |
 |---|---|
-| `data/` | Allowed tags and catalog categories, each as code and English name. |
+| `data/` | Names of known tags and the catalog categories, each as code and English name. |
 | `bin/validate.mjs` | Checks a list or the files of a pull request. |
 | `bin/payload.mjs` | Prints the request body for the catalog. |
 | `bin/publish.mjs` | Validates, calls the catalog, writes the lock and the README. |

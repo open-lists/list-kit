@@ -61,7 +61,7 @@
       "maxItems": 6,
       "uniqueItems": true,
       "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "maxLength": 40 },
-      "description": "Codes from list-kit data/tags.json."
+      "description": "Tag codes. A code missing from list-kit data/tags.json gets a name made of the code."
     },
     "license": {
       "type": "string",

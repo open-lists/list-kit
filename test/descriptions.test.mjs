@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { checkLongDescription, DESCRIPTION_MAX_BYTES } from '../lib/descriptions.mjs';
-import { KIT_ROOT, loadList, readCategories, readTags } from '../lib/list.mjs';
+import { KIT_ROOT, loadList, readCategories } from '../lib/list.mjs';
 import { validateList } from '../lib/validate.mjs';
 
 const FIXTURE = join(KIT_ROOT, 'test', 'fixtures', 'awesome-sample');
@@ -21,7 +21,7 @@ function copyOfFixture(t) {
   return dir;
 }
 
-const validate = (dir, options = {}) => validateList(loadList(dir), { tags: readTags(), categories: readCategories(), ...options });
+const validate = (dir, options = {}) => validateList(loadList(dir), { categories: readCategories(), ...options });
 const rules = (dir, options) => validate(dir, options).problems.map(({ file, rule }) => `${file} ${rule}`);
 
 test('headings, lists, quotes, code and https links pass', () => {

@@ -53,7 +53,7 @@ nothing else.
 | `section` | yes | An `id` from `sections` in `list.json`. |
 | `catalogCategory` | no | Code from [`data/categories.json`](https://github.com/open-lists/list-kit/blob/main/data/categories.json) in list-kit, when the project does not fit the category of its section. See "Choosing the category". |
 | `alsoIn` | no | 1 or 2 more codes from the same file, such as `["cat_analytics"]`, when people would look for the project in another category too. See "Choosing the category". |
-| `tags` | yes | 2 to 6 codes from [`data/tags.json`](https://github.com/open-lists/list-kit/blob/main/data/tags.json) in list-kit. See "Choosing tags". |
+| `tags` | yes | 2 to 6 codes, preferably from [`data/tags.json`](https://github.com/open-lists/list-kit/blob/main/data/tags.json) in list-kit. See "Choosing tags". |
 | `license` | with `repository` | SPDX identifier from the repository, such as `MIT` or `Apache-2.0`. `proprietary` is accepted only when `requiresOpenSource` is `false`. |
 | `platforms` | no | Any of `web`, `windows`, `macos`, `linux`, `android`, `ios`, `cli`, `self-hosted`. |
 | `images` | no | 1 to 6 records `{ "file": "1.png", "alt": "Debug bar under a page" }`. See "Images". |
@@ -139,10 +139,13 @@ is enough for most projects, and a tag covers the rest.
 
 ### Missing tag or section
 
-If no tag in `data/tags.json` fits, open a pull request against
-[open-lists/list-kit](https://github.com/open-lists/list-kit) that adds it, and use an existing
-tag here in the meantime. If no section fits, open an issue in this repository; sections are
-changed by the maintainers.
+If no tag in `data/tags.json` fits, use a new code: lowercase letters and digits, starting with a
+letter, words joined by single hyphens, 2 to 40 characters, such as `home-automation`. The catalog
+creates the tag with a name made of the code (`Home automation`); a name added to `data/tags.json`
+later does not change it. When the name needs other letter case, such as `WebAssembly`, open a pull
+request against [open-lists/list-kit](https://github.com/open-lists/list-kit) that adds the code
+with its name to `data/tags.json`, and add the tag here after it is merged. If no section fits, open
+an issue in this repository; sections are changed by the maintainers.
 
 ## The icon
 
@@ -238,7 +241,8 @@ Every pull request runs the `Check` workflow. It reports problems as annotations
 files and in the run summary, each with the fix. It checks that:
 
 - the file name is a valid slug and the file is valid JSON with the fields above,
-- `section`, `catalogCategory`, every code in `alsoIn` and every tag exist,
+- `section`, `catalogCategory` and every code in `alsoIn` exist, and every tag code has at least two
+  characters,
 - the categories of an entry do not repeat and do not name a category together with its subcategory,
 - no other entry has the same `url` or `repository` (a trailing slash and letter case of the host
   do not make an address different),

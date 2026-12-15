@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { loadList, readCategories, readTags } from '../lib/list.mjs';
+import { loadList, readCategories } from '../lib/list.mjs';
 import { checkNetwork } from '../lib/network.mjs';
 import { countLevels, printReport } from '../lib/report.mjs';
 import { validateList } from '../lib/validate.mjs';
@@ -13,7 +13,6 @@ const USAGE = `Usage: node bin/validate.mjs [list-dir] [options]
   --outside-contributor    with --changed: allow only entries/*.json, descriptions/*.md, icons/*.png
                            and images/*/*, for at most 3 entries; all files of an entry count as one
   --network                also request every address and the GitHub API (uses GITHUB_TOKEN if set)
-  --tags <file>            tag list to use instead of list-kit data/tags.json
 
 Exit code 0 means no errors, 1 means errors were found, 2 means the command could not run.`;
 
@@ -25,7 +24,6 @@ try {
       changed: { type: 'string' },
       'outside-contributor': { type: 'boolean', default: false },
       network: { type: 'boolean', default: false },
-      tags: { type: 'string' },
       help: { type: 'boolean', default: false },
     },
   });
@@ -54,7 +52,6 @@ const changed = args.values.changed ? readPaths(args.values.changed) : null;
 
 const list = loadList(args.positionals[0] ?? '.');
 const { problems, targets, descriptions, icons, images } = validateList(list, {
-  tags: readTags(args.values.tags),
   categories: readCategories(),
   changed,
   outsideContributor: args.values['outside-contributor'],

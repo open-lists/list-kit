@@ -22,8 +22,10 @@ Open an issue when an address is dead, a project was abandoned or a description 
 do not want to send the fix yourself. Use an issue for a new section too; `list.json` is changed
 by the maintainers.
 
-New tags are added in [open-lists/list-kit](https://github.com/open-lists/list-kit), in
-`data/tags.json`.
+A tag that is not in
+[`data/tags.json`](https://github.com/open-lists/list-kit/blob/main/data/tags.json) can be used as
+it is; the catalog names it after its code. A name with other letter case, such as `WebAssembly`, is
+added in [open-lists/list-kit](https://github.com/open-lists/list-kit) first.
 
 ## Conduct and licence
 
