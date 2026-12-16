@@ -16,6 +16,10 @@ runs the check on your machine. It applies to people and to coding agents alike.
 - `README.md` is generated after the merge. Do not edit it.
 - If the project is yours, say so in the pull request.
 
+If the list helped you, star the repository. It is not a condition for the merge. For your own
+project on GitHub, AGENTS.md has a badge for its README that links to the project's page in the
+catalog.
+
 ## Report a problem
 
 Open an issue when an address is dead, a project was abandoned or a description is wrong and you

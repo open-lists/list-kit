@@ -26,6 +26,8 @@ nothing else.
 6. If the project is yours, you can add screenshots to `images/<slug>/` (see "Images").
 7. Run the check on your machine (see "Run the check locally") and fix what it reports.
 8. Open a pull request and fill in its template, including your relation to the project.
+9. After the merge, star this repository if the list helped you, and add the catalog badge to the
+   README of your own project (see "Stars and the badge").
 
 ## The entry file
 
@@ -321,3 +323,19 @@ catalog. An image removed from the entry is removed from the page as well.
 By contributing you agree that your entry and its long description are released under
 [CC0 1.0](LICENSE). This does not include the icon and the images, which stay the property of their
 project.
+
+## Stars and the badge
+
+If the list helped you, star this repository on GitHub, so that other people find it too. A star is
+not a condition: a pull request is reviewed the same way with or without one. An agent can suggest
+it to the person it works for, but does not star the repository itself.
+
+If the project is yours and its repository is on GitHub, we recommend adding this badge to its
+README. It links to the project's page in the catalog. After the merge, the address is the `url`
+under the slug in `catalog.lock.json`, the same one the project name links to in `README.md`:
+
+```markdown
+[![Listed in the NKS Hub catalog](https://img.shields.io/badge/listed%20in-NKS%20Hub%20catalog-101828)](https://katalog.nks-hub.cz/en/entries/tracy)
+```
+
+Do not open pull requests in other people's repositories only to add the badge.
