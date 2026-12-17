@@ -89,7 +89,7 @@ test(`from ${BADGE_LIMIT} entries on stars are numbers from stats.json`, () => {
   const readme = renderReadme({ ...manyEntries(BADGE_LIMIT), stats: { 'project-00': { stars: 1250, archived: false } } });
   assert.equal(readme.includes('img.shields.io/github/stars'), false);
   const lines = readme.split('\n');
-  assert.match(lines.find((line) => line.includes('[Project 0]')), /\[repo\]\(https:\/\/github\.com\/example-org\/project-00\) \u2605 1250$/);
+  assert.match(lines.find((line) => line.includes('[Project 0]')), /\[repo \u2605 1250\]\(https:\/\/github\.com\/example-org\/project-00\)$/);
   assert.match(lines.find((line) => line.includes('[Project 1]')), /\[repo\]\(https:\/\/github\.com\/example-org\/project-01\)$/);
 });
 
